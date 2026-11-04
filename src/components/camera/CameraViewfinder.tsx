@@ -12,7 +12,8 @@ import {
   Sliders,
   AlertCircle,
   Eye,
-  EyeOff
+  EyeOff,
+  Palette
 } from 'lucide-react';
 import { Pose } from '@/types/pose';
 import { POSES_DATA } from '@/data/poses';
@@ -40,6 +41,7 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
   const [gridMode, setGridMode] = useState<GridMode>('thirds');
   const [timerDuration, setTimerDuration] = useState<TimerDuration>(0);
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [colorMode, setColorMode] = useState<'color' | 'bw'>('color');
 
   // Ghost / Reference Overlay
   const [selectedPose, setSelectedPose] = useState<Pose | null>(() => {
@@ -56,6 +58,7 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
   // Shutter & Captures
   const [isShutterActive, setIsShutterActive] = useState(false);
   const [capturedPhotoUrl, setCapturedPhotoUrl] = useState<string | null>(null);
+  const [capturedBwPhotoUrl, setCapturedBwPhotoUrl] = useState<string | null>(null);
   const [isCaptureModalOpen, setIsCaptureModalOpen] = useState(false);
 
   // Start Camera
@@ -182,23 +185,25 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
 
     ctx.drawImage(video, 0, 0, width, height);
 
-    // Apply editorial monochrome grade to match ArPose aesthetic with realistic skin tones
+    // 1. Capture full natural color photo directly from camera sensor
+    const colorDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+
+    // 2. Compute editorial monochrome grade with smooth photographic tonal range
     const imgData = ctx.getImageData(0, 0, width, height);
     const d = imgData.data;
     for (let i = 0; i < d.length; i += 4) {
-      // Perceptual Rec. 709 luminance
       const lum = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-      // Gentle photographic contrast enhancement
-      const contrasted = (lum - 128) * 1.1 + 128;
+      const contrasted = (lum - 128) * 1.08 + 128;
       const clamped = Math.min(255, Math.max(0, Math.round(contrasted)));
       d[i] = clamped;
       d[i + 1] = clamped;
       d[i + 2] = clamped;
     }
     ctx.putImageData(imgData, 0, 0);
+    const bwDataUrl = canvas.toDataURL('image/jpeg', 0.95);
 
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-    setCapturedPhotoUrl(dataUrl);
+    setCapturedPhotoUrl(colorDataUrl);
+    setCapturedBwPhotoUrl(bwDataUrl);
     setIsCaptureModalOpen(true);
   };
 
@@ -258,8 +263,24 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
           </button>
         )}
 
-        {/* Right Action Icons: Grid & Torch */}
+        {/* Right Action Icons: Color Mode, Grid & Torch */}
         <div className="flex items-center gap-1.5">
+          {/* Color vs B&W Filter Switcher */}
+          <button
+            onClick={() => setColorMode((prev) => (prev === 'color' ? 'bw' : 'color'))}
+            type="button"
+            aria-label="Toggle Color / B&W Mode"
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-mono font-medium backdrop-blur-md border transition-all ${
+              colorMode === 'color'
+                ? 'bg-white/20 text-white border-white/30 hover:bg-white/30'
+                : 'bg-white text-black border-white shadow-sm'
+            }`}
+            title={`Switch to ${colorMode === 'color' ? 'B&W' : 'Color'} mode`}
+          >
+            <Palette className="w-3.5 h-3.5" />
+            <span>{colorMode === 'color' ? 'Color' : 'B&W'}</span>
+          </button>
+
           <button
             onClick={cycleGrid}
             type="button"
@@ -294,9 +315,9 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
           autoPlay
           playsInline
           muted
-          className={`w-full h-full object-cover filter grayscale contrast-[1.12] transition-transform ${
-            facingMode === 'user' ? 'scale-x-[-1]' : ''
-          } ${cameraError ? 'hidden' : 'block'}`}
+          className={`w-full h-full object-cover transition-transform ${
+            colorMode === 'bw' ? 'filter grayscale contrast-[1.12]' : ''
+          } ${facingMode === 'user' ? 'scale-x-[-1]' : ''} ${cameraError ? 'hidden' : 'block'}`}
         />
 
         {/* Simulated Camera Viewfinder Fallback when camera permission is unavailable */}
@@ -495,13 +516,17 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
       <CameraCaptureModal
         isOpen={isCaptureModalOpen}
         photoUrl={capturedPhotoUrl}
+        bwPhotoUrl={capturedBwPhotoUrl}
+        initialMode={colorMode}
         onRetake={() => {
           setIsCaptureModalOpen(false);
           setCapturedPhotoUrl(null);
+          setCapturedBwPhotoUrl(null);
         }}
         onClose={() => {
           setIsCaptureModalOpen(false);
           setCapturedPhotoUrl(null);
+          setCapturedBwPhotoUrl(null);
         }}
       />
     </div>

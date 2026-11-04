@@ -8,6 +8,8 @@ import { useRouter } from 'next/navigation';
 interface CameraCaptureModalProps {
   isOpen: boolean;
   photoUrl: string | null;
+  bwPhotoUrl?: string | null;
+  initialMode?: 'color' | 'bw';
   onRetake: () => void;
   onClose: () => void;
 }
@@ -15,18 +17,29 @@ interface CameraCaptureModalProps {
 export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
   isOpen,
   photoUrl,
+  bwPhotoUrl,
+  initialMode = 'color',
   onRetake,
   onClose,
 }) => {
   const router = useRouter();
   const [downloaded, setDownloaded] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<'color' | 'bw'>(initialMode);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      setActiveFilter(initialMode);
+    }
+  }, [isOpen, initialMode]);
 
   if (!isOpen || !photoUrl) return null;
 
+  const currentPhoto = activeFilter === 'bw' && bwPhotoUrl ? bwPhotoUrl : photoUrl;
+
   const handleDownload = () => {
     const link = document.createElement('a');
-    link.href = photoUrl;
-    link.download = `arpose-capture-${Date.now()}.jpg`;
+    link.href = currentPhoto;
+    link.download = `arpose-${activeFilter}-${Date.now()}.jpg`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -36,7 +49,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
   const handleSendToAI = () => {
     if (typeof window !== 'undefined') {
-      sessionStorage.setItem('arpose_pending_photo_analysis', photoUrl);
+      sessionStorage.setItem('arpose_pending_photo_analysis', currentPhoto);
       router.push('/assistant?mode=analysis');
     }
   };
@@ -44,7 +57,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
   const handleShare = async () => {
     if (navigator.share) {
       try {
-        const blob = await (await fetch(photoUrl)).blob();
+        const blob = await (await fetch(currentPhoto)).blob();
         const file = new File([blob], 'arpose-photo.jpg', { type: 'image/jpeg' });
         await navigator.share({
           title: 'My Pose with ArPose.',
@@ -74,19 +87,50 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <h3 className="text-xs sm:text-sm font-semibold tracking-tight">Photograph Captured</h3>
           </div>
-          <button
-            onClick={onClose}
-            type="button"
-            className="p-1.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
+
+          <div className="flex items-center gap-2.5">
+            {/* Filter Toggle: Color vs B&W */}
+            {bwPhotoUrl && (
+              <div className="inline-flex p-0.5 rounded-lg bg-white/10 border border-white/15 text-[11px] font-mono">
+                <button
+                  type="button"
+                  onClick={() => setActiveFilter('color')}
+                  className={`px-2.5 py-0.5 rounded-md transition-all ${
+                    activeFilter === 'color'
+                      ? 'bg-white text-black font-semibold shadow-sm'
+                      : 'text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  Color
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveFilter('bw')}
+                  className={`px-2.5 py-0.5 rounded-md transition-all ${
+                    activeFilter === 'bw'
+                      ? 'bg-white text-black font-semibold shadow-sm'
+                      : 'text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  B&W
+                </button>
+              </div>
+            )}
+
+            <button
+              onClick={onClose}
+              type="button"
+              className="p-1.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Photo View */}
         <div className="relative flex-1 min-h-[260px] max-h-[58vh] w-full bg-black flex items-center justify-center overflow-hidden">
           <Image
-            src={photoUrl}
+            src={currentPhoto}
             alt="Captured pose preview"
             fill
             unoptimized
