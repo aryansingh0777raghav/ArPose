@@ -10,29 +10,35 @@ import {
   Edit2,
   Camera,
   Layers,
-  ArrowRight,
+  Sparkles,
+  Upload,
+  ImagePlus,
   Check,
   X
 } from 'lucide-react';
 import { POSES_DATA } from '@/data/poses';
 import { PoseCard } from '@/components/pose/PoseCard';
 import { PoseGrid } from '@/components/pose/PoseGrid';
+import { UploadPoseModal } from '@/components/pose/UploadPoseModal';
 import {
   getSavedFavorites,
   getSavedCollections,
   getRecentPoses,
+  getCustomUserPoses,
+  deleteCustomUserPose,
   createCustomCollection,
   renameCollection,
   deleteCollection
 } from '@/utils/storage';
-import { PoseCollection } from '@/types/pose';
+import { Pose, PoseCollection } from '@/types/pose';
 
 export default function SavedPage() {
-  const [activeTab, setActiveTab] = useState<'favorites' | 'collections' | 'recent'>('favorites');
+  const [activeTab, setActiveTab] = useState<'favorites' | 'collections' | 'custom' | 'recent'>('favorites');
 
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [collections, setCollections] = useState<PoseCollection[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
+  const [customPoses, setCustomPoses] = useState<Pose[]>([]);
 
   // Selected collection inside 'collections' tab
   const [activeCollectionId, setActiveCollectionId] = useState<string | null>(null);
@@ -45,13 +51,18 @@ export default function SavedPage() {
   const [editingCollectionId, setEditingCollectionId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
 
+  // Upload Pose Modal
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+
   const loadData = () => {
     const favs = getSavedFavorites();
     const cols = getSavedCollections();
     const recs = getRecentPoses();
+    const customs = getCustomUserPoses();
     setFavoriteIds(favs);
     setCollections(cols);
     setRecentIds(recs);
+    setCustomPoses(customs);
     if (!activeCollectionId && cols.length > 0) {
       setActiveCollectionId(cols[0].id);
     }
@@ -62,26 +73,31 @@ export default function SavedPage() {
 
     const handleFav = () => setFavoriteIds(getSavedFavorites());
     const handleCol = () => setCollections(getSavedCollections());
+    const handleCustom = () => setCustomPoses(getCustomUserPoses());
 
     window.addEventListener('arpose-favorites-changed', handleFav);
     window.addEventListener('arpose-collections-changed', handleCol);
+    window.addEventListener('arpose-custom-poses-changed', handleCustom);
 
     return () => {
       window.removeEventListener('arpose-favorites-changed', handleFav);
       window.removeEventListener('arpose-collections-changed', handleCol);
+      window.removeEventListener('arpose-custom-poses-changed', handleCustom);
     };
   }, []);
 
-  const favoritePoses = POSES_DATA.filter((p) => favoriteIds.includes(p.id));
+  const allAvailablePoses = [...customPoses, ...POSES_DATA];
+
+  const favoritePoses = allAvailablePoses.filter((p) => favoriteIds.includes(p.id));
   const recentPoses = recentIds
-    .map((id) => POSES_DATA.find((p) => p.id === id))
-    .filter(Boolean) as typeof POSES_DATA;
+    .map((id) => allAvailablePoses.find((p) => p.id === id))
+    .filter(Boolean) as Pose[];
 
   const currentCollection = collections.find((c) => c.id === activeCollectionId) || collections[0];
   const collectionPoses = currentCollection
     ? (currentCollection.poseIds
-        .map((id) => POSES_DATA.find((p) => p.id === id))
-        .filter(Boolean) as typeof POSES_DATA)
+        .map((id) => allAvailablePoses.find((p) => p.id === id))
+        .filter(Boolean) as Pose[])
     : [];
 
   const handleCreateCollection = (e: React.FormEvent) => {
@@ -113,6 +129,13 @@ export default function SavedPage() {
     }
   };
 
+  const handleDeleteCustomPose = (poseId: string) => {
+    if (confirm('Delete this attached custom pose from your device?')) {
+      deleteCustomUserPose(poseId);
+      setCustomPoses(getCustomUserPoses());
+    }
+  };
+
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-16 animate-fadeIn">
       {/* Title */}
@@ -126,24 +149,35 @@ export default function SavedPage() {
           </p>
         </div>
 
-        {activeTab === 'collections' && (
+        <div className="flex items-center gap-2.5">
           <button
-            onClick={() => setIsCreateModalOpen(true)}
+            onClick={() => setIsUploadModalOpen(true)}
             type="button"
             className="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian text-xs font-medium hover:opacity-90 transition-opacity shadow-sm"
           >
-            <FolderPlus className="w-4 h-4" />
-            <span>New Collection</span>
+            <ImagePlus className="w-4 h-4" />
+            <span>Attach Pose (+ AI)</span>
           </button>
-        )}
+
+          {activeTab === 'collections' && (
+            <button
+              onClick={() => setIsCreateModalOpen(true)}
+              type="button"
+              className="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-light-grey dark:border-brand-800 bg-white dark:bg-brand-900 text-obsidian dark:text-pure-white text-xs font-medium hover:bg-light-grey dark:hover:bg-brand-800 transition-colors shadow-sm"
+            >
+              <FolderPlus className="w-4 h-4" />
+              <span>New Collection</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Tabs Switcher */}
-      <div className="flex border-b border-light-grey dark:border-brand-800 text-xs font-medium">
+      <div className="flex border-b border-light-grey dark:border-brand-800 text-xs font-medium overflow-x-auto scrollbar-none">
         <button
           onClick={() => setActiveTab('favorites')}
           type="button"
-          className={`pb-3 px-4 border-b-2 flex items-center gap-2 transition-colors ${
+          className={`pb-3 px-4 border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${
             activeTab === 'favorites'
               ? 'border-obsidian text-obsidian dark:border-pure-white dark:text-pure-white'
               : 'border-transparent text-medium-grey hover:text-obsidian dark:hover:text-pure-white'
@@ -154,9 +188,22 @@ export default function SavedPage() {
         </button>
 
         <button
+          onClick={() => setActiveTab('custom')}
+          type="button"
+          className={`pb-3 px-4 border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${
+            activeTab === 'custom'
+              ? 'border-obsidian text-obsidian dark:border-pure-white dark:text-pure-white'
+              : 'border-transparent text-medium-grey hover:text-obsidian dark:hover:text-pure-white'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+          <span>My Uploads ({customPoses.length})</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('collections')}
           type="button"
-          className={`pb-3 px-4 border-b-2 flex items-center gap-2 transition-colors ${
+          className={`pb-3 px-4 border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${
             activeTab === 'collections'
               ? 'border-obsidian text-obsidian dark:border-pure-white dark:text-pure-white'
               : 'border-transparent text-medium-grey hover:text-obsidian dark:hover:text-pure-white'
@@ -169,7 +216,7 @@ export default function SavedPage() {
         <button
           onClick={() => setActiveTab('recent')}
           type="button"
-          className={`pb-3 px-4 border-b-2 flex items-center gap-2 transition-colors ${
+          className={`pb-3 px-4 border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${
             activeTab === 'recent'
               ? 'border-obsidian text-obsidian dark:border-pure-white dark:text-pure-white'
               : 'border-transparent text-medium-grey hover:text-obsidian dark:hover:text-pure-white'
@@ -190,7 +237,55 @@ export default function SavedPage() {
         </div>
       )}
 
-      {/* TAB 2: COLLECTIONS */}
+      {/* TAB 2: MY UPLOADS / CUSTOM POSES */}
+      {activeTab === 'custom' && (
+        <div className="space-y-4">
+          {customPoses.length === 0 ? (
+            <div className="text-center py-16 px-4 rounded-2xl border-2 border-dashed border-light-grey dark:border-brand-800 bg-soft-white/40 dark:bg-brand-900/20 max-w-md mx-auto space-y-3">
+              <div className="w-12 h-12 rounded-full bg-soft-white dark:bg-brand-900 border border-light-grey dark:border-brand-800 flex items-center justify-center mx-auto text-obsidian dark:text-pure-white">
+                <Upload className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-semibold text-obsidian dark:text-pure-white">
+                No Custom Poses Attached Yet
+              </h3>
+              <p className="text-xs text-medium-grey">
+                Attach any photo from your phone or Pinterest. Our AI will break down the posture, angles, and lighting, and let you try it with live camera ghost alignment.
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsUploadModalOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian text-xs font-semibold shadow-sm"
+              >
+                <ImagePlus className="w-4 h-4" />
+                <span>Attach Pose Now</span>
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-xs text-medium-grey">
+                <span>{customPoses.length} custom poses reverse-engineered and stored on this device</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {customPoses.map((p) => (
+                  <div key={p.id} className="relative group">
+                    <PoseCard pose={p} />
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCustomPose(p.id)}
+                      className="absolute top-2 left-2 z-20 p-1.5 rounded-full bg-red-600/90 text-white shadow-md hover:bg-red-700 transition-all opacity-0 group-hover:opacity-100"
+                      title="Delete attached pose"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: COLLECTIONS */}
       {activeTab === 'collections' && (
         <div className="space-y-6">
           {/* Horizontal Collection Strip */}
@@ -381,6 +476,16 @@ export default function SavedPage() {
           </div>
         </div>
       )}
+
+      {/* Upload Custom Pose Modal */}
+      <UploadPoseModal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+        onPoseCreated={(newPose) => {
+          setCustomPoses((prev) => [newPose, ...prev]);
+          setActiveTab('custom');
+        }}
+      />
     </div>
   );
 }

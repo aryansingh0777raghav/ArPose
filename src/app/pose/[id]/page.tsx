@@ -21,14 +21,15 @@ import {
   Check
 } from 'lucide-react';
 import { POSES_DATA } from '@/data/poses';
-import { PoseCollection } from '@/types/pose';
+import { Pose, PoseCollection } from '@/types/pose';
 import { PoseCard } from '@/components/pose/PoseCard';
 import {
   isPoseFavorited,
   toggleFavoritePose,
   recordRecentPose,
   getSavedCollections,
-  togglePoseInCollection
+  togglePoseInCollection,
+  getCustomUserPoses
 } from '@/utils/storage';
 
 export default function PoseDetailPage() {
@@ -36,7 +37,8 @@ export default function PoseDetailPage() {
   const router = useRouter();
   const poseId = params?.id as string;
 
-  const pose = POSES_DATA.find((p) => p.id === poseId);
+  const [pose, setPose] = useState<Pose | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -57,12 +59,34 @@ export default function PoseDetailPage() {
   const [collections, setCollections] = useState<PoseCollection[]>([]);
 
   useEffect(() => {
+    const preset = POSES_DATA.find((p) => p.id === poseId);
+    if (preset) {
+      setPose(preset);
+      setLoading(false);
+    } else {
+      const customs = getCustomUserPoses();
+      const custom = customs.find((p) => p.id === poseId);
+      setPose(custom || null);
+      setLoading(false);
+    }
+  }, [poseId]);
+
+  useEffect(() => {
     if (pose) {
       recordRecentPose(pose.id);
       setIsSaved(isPoseFavorited(pose.id));
       setCollections(getSavedCollections());
     }
   }, [pose]);
+
+  if (loading) {
+    return (
+      <div className="py-24 text-center space-y-2">
+        <div className="w-6 h-6 border-2 border-obsidian dark:border-pure-white border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-xs font-mono text-medium-grey">Loading pose profile...</p>
+      </div>
+    );
+  }
 
   if (!pose) {
     return (
@@ -196,6 +220,7 @@ export default function PoseDetailPage() {
               alt={pose.title}
               fill
               priority
+              unoptimized={Boolean(pose.isCustom || allImages[activeImageIndex]?.startsWith('data:') || allImages[activeImageIndex]?.startsWith('blob:'))}
               className="object-cover filter grayscale contrast-[1.2] brightness-[0.98] transition-transform duration-500"
             />
 
@@ -269,6 +294,12 @@ export default function PoseDetailPage() {
               <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-soft-white dark:bg-brand-900 border border-light-grey dark:border-brand-800 text-obsidian dark:text-pure-white font-medium">
                 {pose.difficulty}
               </span>
+              {pose.isCustom && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white font-semibold shadow-sm">
+                  <Sparkles className="w-3 h-3" />
+                  Custom AI Analyzed
+                </span>
+              )}
               <span className="text-xs font-mono uppercase text-medium-grey">
                 {pose.category} • {pose.gender}
               </span>

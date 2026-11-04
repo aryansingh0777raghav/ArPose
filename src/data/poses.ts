@@ -645,6 +645,830 @@ export const POSES_DATA: Pose[] = [
       outfitSuggestions: 'Flowing fabric that trails behind motion.',
       compositionTips: 'Leading arm forms a strong dynamic diagonal from corner to center.'
     }
+  },
+
+  // ==================== EXPANDED MEN POSES ====================
+  {
+    id: 'men-casual-coffee-window',
+    title: 'The Coffee Window Contemplation',
+    gender: 'men',
+    category: 'Casual',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Corner cafe window booth, rain droplets on glass',
+    recommendedOutfit: 'Heavy ribbed wool knit sweater or soft flannel overshirt',
+    tags: ['coffee', 'window', 'candid', 'cozy', 'casual'],
+    popularityScore: 94,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Sit angled toward the window with one elbow propped on the sill.',
+      handPlacement: 'Cradle a warm ceramic mug with both hands near chest height.',
+      legPositioning: 'Legs relaxed beneath table, ankle crossed over opposite knee.',
+      headDirection: 'Looking out through the glass into the street, 3/4 profile.',
+      facialExpression: 'Gentle, reflective, peaceful contemplation.',
+      bodyPosture: 'Slight natural forward lean, shoulders completely lowered.'
+    },
+    guidance: {
+      cameraAngle: 'Shoot from inside the cafe looking toward the window, 50mm lens.',
+      lighting: 'Strong directional window light illuminating profile while interior falls into shadow.',
+      background: 'Steaming glass, blurred street passerbys.',
+      outfitSuggestions: 'Textured knitwear that catches side grazing light.',
+      compositionTips: 'Use the vertical window frame as a clean divider on the left third.'
+    }
+  },
+  {
+    id: 'men-streetwear-sneaker-crouch',
+    title: 'The Low-Angle Sneaker Crouch',
+    gender: 'men',
+    category: 'Streetwear',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Industrial loading dock, subway platform, or brutalist stairs',
+    recommendedOutfit: 'Cargo utility trousers, oversized graphic hoodie, statement retro sneakers',
+    tags: ['streetwear', 'crouch', 'sneakers', 'urban', 'attitude'],
+    popularityScore: 97,
+    trending: true,
+    aspectRatio: 'square',
+    instructions: {
+      bodyPositioning: 'Crouch deeply on the balls of your feet with one knee pointed forward and other knee flared outward.',
+      handPlacement: 'Rest elbows loosely on knees, hands relaxed between knees with fingers open.',
+      legPositioning: 'Wide athletic crouch with footwear positioned forward in dominant view.',
+      headDirection: 'Look directly down into camera lens with confident tilt.',
+      facialExpression: 'Stoic, effortless edge, relaxed lips.',
+      bodyPosture: 'Rounded athletic upper back, centered balance.'
+    },
+    guidance: {
+      cameraAngle: 'Extreme ground-level shot angled up at 30 degrees.',
+      lighting: 'Overhead street lamp or hard flash creating graphic rim highlights.',
+      background: 'Textured pavement or graffiti mural in dark monochrome.',
+      outfitSuggestions: 'Oversized layers that stack cleanly over footwear.',
+      compositionTips: 'Lead sneaker placed on lower third line to emphasize footwear silhouette.'
+    }
+  },
+  {
+    id: 'men-formal-double-breasted',
+    title: 'The Bespoke Button Fasten',
+    gender: 'men',
+    category: 'Formal',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Penthouse gallery, architectural corridor, or tailored studio',
+    recommendedOutfit: 'Tailored charcoal pinstripe or black wool double-breasted suit',
+    tags: ['formal', 'bespoke', 'suit', 'gentleman', 'luxury'],
+    popularityScore: 96,
+    aspectRatio: 'tall',
+    instructions: {
+      bodyPositioning: 'Stand three-quarters to the lens with chest open and upright.',
+      handPlacement: 'Both hands brought together at the mid-waist, with fingers buttoning or adjusting jacket waist anchor button.',
+      legPositioning: 'Heels 6 inches apart, weight slightly forward onto toes.',
+      headDirection: 'Glance 15 degrees past the lens with authoritative focus.',
+      facialExpression: 'Decisive, polished, understated composure.',
+      bodyPosture: 'Spine fully extended, chest expanded, shoulder pads squared.'
+    },
+    guidance: {
+      cameraAngle: 'Waist-level vertical portrait capturing sharp lapel drape.',
+      lighting: 'Chiaroscuro studio key light from 45 degrees, subtle fill on shaded side.',
+      background: 'Dark velvet or stone backdrop with zero clutter.',
+      outfitSuggestions: 'Crisp French-cuffed shirt and silk knit tie.',
+      compositionTips: 'Frame subject with clean symmetry along the vertical axis.'
+    }
+  },
+  {
+    id: 'men-traditional-stole-sway',
+    title: 'The Silk Dupatta Heritage Sway',
+    gender: 'men',
+    category: 'Traditional',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Haveli courtyard, carved temple steps, or heritage arches',
+    recommendedOutfit: 'Black silk Bandhgala jacket with hand-woven zari stole draped over one shoulder',
+    tags: ['traditional', 'ethnic', 'sherwani', 'heritage', 'regal'],
+    popularityScore: 93,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Stand proud with torso turned 30 degrees, letting the heavy stole drape over front arm.',
+      handPlacement: 'One hand resting on hip beneath the stole; other hand loosely gathering stole pleats at waist.',
+      legPositioning: 'Front foot stepped forward 4 inches to elongate presence.',
+      headDirection: 'Slight upward chin tilt, gazing regally into distance.',
+      facialExpression: 'Dignified, calm, royal poise.',
+      bodyPosture: 'Maximum spine extension, shoulders pinned back.'
+    },
+    guidance: {
+      cameraAngle: 'Slight low angle looking up, 85mm portrait focal length.',
+      lighting: 'Warm golden hour daylight emphasizing woven fabric sheen.',
+      background: 'Intricate sandstone lattices or ornate carved pillars.',
+      outfitSuggestions: 'Contrasting black and gold or raw silk monochrome weaves.',
+      compositionTips: 'Allow the diagonal line of the stole to lead the eye through the frame.'
+    }
+  },
+  {
+    id: 'men-sitting-stairs-perch',
+    title: 'The Urban Concrete Stoop Perch',
+    gender: 'men',
+    category: 'Sitting',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1496345875659-11f7dd282d1d?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Museum outdoor steps, brownstone stoop, or city hall plaza',
+    recommendedOutfit: 'Classic denim jacket, heavyweight black t-shirt, relaxed chinos',
+    tags: ['sitting', 'stairs', 'casual', 'stoop', 'effortless'],
+    popularityScore: 95,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Sit on the 3rd step, leaning forward with elbows resting comfortably on your knees.',
+      handPlacement: 'Clasp hands loosely between your shins or let fingers interlock gently.',
+      legPositioning: 'Feet planted two steps down, knees wide and comfortable.',
+      headDirection: 'Look up into the lens with an open, authentic gaze.',
+      facialExpression: 'Approachable, candid, subtle relaxed smile.',
+      bodyPosture: 'Lean forward 20 degrees from the hips to flatten upper back.'
+    },
+    guidance: {
+      cameraAngle: 'Shoot from 2 steps above looking slightly downward, 35mm lens.',
+      lighting: 'Diffused open shade with even facial catchlights.',
+      background: 'Linear stone steps creating rhythmic horizontal lines.',
+      outfitSuggestions: 'Rugged textures like denim, canvas, and heavy cotton.',
+      compositionTips: 'Place subject’s head in the center third, steps creating horizontal grid harmony.'
+    }
+  },
+  {
+    id: 'men-portrait-shadow-jawline',
+    title: 'The Chiaroscuro Jawline Shadow',
+    gender: 'men',
+    category: 'Portrait',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Darkened studio room, window slit, or Venetian blind room',
+    recommendedOutfit: 'Black fine-knit turtleneck or unbuttoned silk shirt',
+    tags: ['portrait', 'jawline', 'shadow', 'moody', 'chiaroscuro'],
+    popularityScore: 98,
+    trending: true,
+    aspectRatio: 'square',
+    instructions: {
+      bodyPositioning: 'Stand in strict profile or 75-degree turn toward camera.',
+      handPlacement: 'Arms relaxed down at sides, completely still.',
+      legPositioning: 'Grounded stance, feet shoulder-width apart.',
+      headDirection: 'Turn chin sharply into light source so half the face falls into velvety shadow.',
+      facialExpression: 'Stoic, deep eye focus, closed lips with relaxed jaw.',
+      bodyPosture: 'Neck elongated, throat muscles smooth and firm.'
+    },
+    guidance: {
+      cameraAngle: 'Exact eye-level close-up portrait, 85mm or 105mm prime lens.',
+      lighting: 'Razor-sharp split lighting cutting directly down the bridge of the nose.',
+      background: '100% pitch black negative space.',
+      outfitSuggestions: 'Dark neckline that seamlessly blends into dark background.',
+      compositionTips: 'Focus sharpness strictly on the illuminated eye pupil.'
+    }
+  },
+  {
+    id: 'men-mirror-selfie-elevator',
+    title: 'The Sleek Elevator Angle',
+    gender: 'men',
+    category: 'Mirror Selfie',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Modern mirrored elevator, brushed steel luxury lift',
+    recommendedOutfit: 'Minimalist trench coat or tailored bomber jacket with clean phone case',
+    tags: ['mirror', 'selfie', 'elevator', 'modern', 'style'],
+    popularityScore: 92,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Stand angled in the back corner of elevator, using the reflective stainless steel walls.',
+      handPlacement: 'Hold phone steady at upper chest height, tilted 5 degrees toward mirror.',
+      legPositioning: 'One foot resting slightly back against elevator corner.',
+      headDirection: 'Tilt head slightly to one side, looking at phone screen through glasses or brows.',
+      facialExpression: 'Understated cool, calm confidence.',
+      bodyPosture: 'Straight spine, relaxed shoulder carriage.'
+    },
+    guidance: {
+      cameraAngle: 'Hold smartphone at 0.9x or 1x lens equivalent without wide distortion.',
+      lighting: 'Overhead recessed elevator spotlights creating sharp rim contrast.',
+      background: 'Clean brushed steel walls, endless mirror reflections.',
+      outfitSuggestions: 'Layered monochrome textures (wool, nylon, leather).',
+      compositionTips: 'Use the elevator corners to frame subject symmetrically.'
+    }
+  },
+  {
+    id: 'men-gym-chalk-grip',
+    title: 'The Barbell Grip Tension',
+    gender: 'men',
+    category: 'Gym',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Olympic lifting platform, raw concrete powerlifting gym',
+    recommendedOutfit: 'Fitted training tank, compression pants, lifting belt',
+    tags: ['gym', 'strength', 'barbell', 'power', 'athletic'],
+    popularityScore: 91,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Set up over an Olympic barbell in deadlift starting posture with hips hinged and back locked flat.',
+      handPlacement: 'Grip knurled bar firmly with hook grip or chalked hands, white chalk dusting the metal.',
+      legPositioning: 'Shins touching the bar, feet hip-width apart.',
+      headDirection: 'Eyes locked on floor 6 feet in front, neck neutral.',
+      facialExpression: 'Immense focus, focused warrior intensity.',
+      bodyPosture: 'Lats engaged, shoulder blades pulled back, spinal erectors fired.'
+    },
+    guidance: {
+      cameraAngle: 'Floor-level side profile capturing full biomechanical line.',
+      lighting: 'Harsh overhead gym lights casting deep shadows under musculature.',
+      background: 'Gym rubber flooring, chalk marks, weight plates in soft bokeh.',
+      outfitSuggestions: 'Dark athletic wear contrasting with white chalk dust.',
+      compositionTips: 'Align barbell along the lower horizontal grid line.'
+    }
+  },
+
+  // ==================== EXPANDED WOMEN POSES ====================
+  {
+    id: 'women-casual-oversized-shirt',
+    title: 'The Oversized Linen Half-Tuck',
+    gender: 'women',
+    category: 'Casual',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Sunlit living space, minimalist balcony, or clean street sidewalk',
+    recommendedOutfit: 'Crisp white oversized poplin button-down half-tucked into straight denim',
+    tags: ['casual', 'linen', 'effortless', 'chic', 'minimalist'],
+    popularityScore: 98,
+    trending: true,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Stand with body shifted at 25 degrees, front hip slightly dropped.',
+      handPlacement: 'One hand hooked loosely into front jeans pocket, opposite hand pushing loose sleeve up past elbow.',
+      legPositioning: 'Front foot stepped forward with soft knee bend.',
+      headDirection: 'Tilt head slightly to one side and gaze into lens with warmth.',
+      facialExpression: 'Soft natural smile, eyes sparkling.',
+      bodyPosture: 'Effortless slouch with elongated neckline.'
+    },
+    guidance: {
+      cameraAngle: 'Waist-to-chest level, 50mm focal length.',
+      lighting: 'Diffused window light catching the cotton fabric weave.',
+      background: 'Warm neutral wall or clean airy interior.',
+      outfitSuggestions: 'Unbutton top 2 buttons of shirt to elongate throat.',
+      compositionTips: 'Capture the asymmetric drape of the half-tucked shirt.'
+    }
+  },
+  {
+    id: 'women-ethnic-lehenga-twirl',
+    title: 'The Royal Lehenga Twirl in Motion',
+    gender: 'women',
+    category: 'Ethnic',
+    difficulty: 'Advanced',
+    coverImage: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Palace marble courtyard, heritage garden, or grand ballroom',
+    recommendedOutfit: 'Flared silk lehenga with intricate sequin border and matching choli',
+    tags: ['ethnic', 'lehenga', 'twirl', 'motion', 'festive', 'grace'],
+    popularityScore: 99,
+    featured: true,
+    trending: true,
+    aspectRatio: 'tall',
+    instructions: {
+      bodyPositioning: 'Spin smoothly on the ball of one foot so the circular skirt flares outward into full 360-degree bloom.',
+      handPlacement: 'Lift both hands outward gracefully at shoulder height, fingertips extended like classical mudras.',
+      legPositioning: 'Continuous pivot movement captured at peak fabric flare.',
+      headDirection: 'Turn face toward camera midway through the spin.',
+      facialExpression: 'Radiant, euphoric, joyful laugh.',
+      bodyPosture: 'High arched back with chest lifted toward sky.'
+    },
+    guidance: {
+      cameraAngle: 'Low angle (knee height) to maximize skirt diameter and volume.',
+      lighting: 'Backlight catching airborne glitter and sheer dupatta embroidery.',
+      background: 'Open palace arches or grand courtyard steps.',
+      outfitSuggestions: 'Voluminous flared skirt with heavy cancan.',
+      compositionTips: 'Use 1/1000s shutter speed burst mode to freeze flowing fabric.'
+    }
+  },
+  {
+    id: 'women-ethnic-jhumka-touch',
+    title: 'The Delicate Jhumka Gaze',
+    gender: 'women',
+    category: 'Traditional',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Wooden carved mirror room, festive celebration, or window alcove',
+    recommendedOutfit: 'Embroidered Anarkali or silk saree with antique statement jhumkas',
+    tags: ['traditional', 'jhumka', 'jewelry', 'ethnic', 'intimate'],
+    popularityScore: 97,
+    aspectRatio: 'square',
+    instructions: {
+      bodyPositioning: 'Sit or stand in three-quarters profile, shoulders squared to key light.',
+      handPlacement: 'Raise one hand gently to touch or adjust the dangling bell of the jhumka earring.',
+      legPositioning: 'Comfortable seated or upright position.',
+      headDirection: 'Tilt head slightly away, looking softly downward past the camera.',
+      facialExpression: 'Serene, shy elegance (laaj), subtle smile.',
+      bodyPosture: 'Graceful curve from neck through shoulder line.'
+    },
+    guidance: {
+      cameraAngle: 'Tight macro/beauty close-up portrait, 85mm lens.',
+      lighting: 'Side directional softbox illuminating earring metallic facets and cheekbone.',
+      background: 'Deep velvety bokeh with subtle warm ambient tones.',
+      outfitSuggestions: 'Traditional handloom silk with woven gold threads.',
+      compositionTips: 'Focus sharply on the earring and front eyelashes.'
+    }
+  },
+  {
+    id: 'women-western-blazer-cape',
+    title: 'The Power Blazer Shoulder Cape',
+    gender: 'women',
+    category: 'Western',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Financial district plaza, modern art museum, or luxury hotel terrace',
+    recommendedOutfit: 'Structured oversized tailored blazer draped over shoulders without arms in sleeves, silk camisole, wide trousers',
+    tags: ['western', 'power', 'blazer', 'boss', 'chic', 'editorial'],
+    popularityScore: 96,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Stand tall with feet hip-width apart and weight grounded.',
+      handPlacement: 'Arms crossed loosely over stomach or one hand clasping a leather clutch bag.',
+      legPositioning: 'One leg straight, other leg relaxed with knee slightly bent.',
+      headDirection: 'Head held high, looking straight into lens with unwavering authority.',
+      facialExpression: 'Commanding, professional, confident poise.',
+      bodyPosture: 'Shoulders squared under the draped blazer pads, spine tall.'
+    },
+    guidance: {
+      cameraAngle: 'Chest-level portrait framing, 70mm lens.',
+      lighting: 'Even overcast daylight or large diffused beauty reflector.',
+      background: 'Modern glass skyscraper lines or brutalist architecture.',
+      outfitSuggestions: 'Sharp contrasting lapels and monochromatic tailoring.',
+      compositionTips: 'Center-weighted powerful framing along the vertical axis.'
+    }
+  },
+  {
+    id: 'women-fashion-swan-neck',
+    title: 'The High-Fashion Swan Neck Extension',
+    gender: 'women',
+    category: 'Fashion',
+    difficulty: 'Advanced',
+    coverImage: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'High-fashion cyclorama studio or raw concrete warehouse',
+    recommendedOutfit: 'Sculptural asymmetric black gown or architectural high-collar garment',
+    tags: ['fashion', 'vogue', 'editorial', 'haute-couture', 'avant-garde'],
+    popularityScore: 95,
+    aspectRatio: 'tall',
+    instructions: {
+      bodyPositioning: 'Torso turned 90 degrees in pure profile; twist neck smoothly toward the camera.',
+      handPlacement: 'One arm extended along thigh with pointed fingertips; opposite hand resting lightly on collarbone.',
+      legPositioning: 'Standing tall on tiptoes or heels, legs forming a straight vertical line.',
+      headDirection: 'Chin elevated 25 degrees upward, stretching throat and jawline to maximum length.',
+      facialExpression: 'Sculptural, detached editorial gaze, lips parted a few millimeters.',
+      bodyPosture: 'Extreme spine extension, shoulders pulled down to maximize neck length.'
+    },
+    guidance: {
+      cameraAngle: 'Shoot from waist height looking up to accentuate vertical lines.',
+      lighting: 'Hard direct strobe lighting creating graphic, razor-sharp shadow contours.',
+      background: 'Clean seamless grey or white cyclorama.',
+      outfitSuggestions: 'Black structured fabric that holds its own geometric shape.',
+      compositionTips: 'Negative space on both sides emphasizing the statuesque silhouette.'
+    }
+  },
+  {
+    id: 'women-sitting-velvet-lounge',
+    title: 'The Velvet Lounge Silhouette',
+    gender: 'women',
+    category: 'Sitting',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Speakeasy lounge, boutique hotel library, or velvet mid-century sofa',
+    recommendedOutfit: 'Slip dress with delicate straps or tailored silk jumpsuit',
+    tags: ['sitting', 'lounge', 'velvet', 'moody', 'cinematic'],
+    popularityScore: 94,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Recline sideways along the sofa cushions with upper torso propped up by one elbow.',
+      handPlacement: 'Supporting hand rests flat on velvet; opposite hand drapes softly across hip or holds champagne glass.',
+      legPositioning: 'Legs stretched gracefully along the sofa length with knees bent softly.',
+      headDirection: 'Tilt head backward over cushion, eyes looking directly at camera.',
+      facialExpression: 'Enigmatic, relaxed, cinematic intimacy.',
+      bodyPosture: 'Long sweeping S-curve from neckline down to toes.'
+    },
+    guidance: {
+      cameraAngle: 'Eye-level with subject’s recline, medium portrait framing.',
+      lighting: 'Warm ambient pool of lamplight with soft shadow roll-off.',
+      background: 'Deep jewel-toned or dark wood bookshelves in soft focus.',
+      outfitSuggestions: 'Fabrics that reflect light gently (satin, silk, or velvet).',
+      compositionTips: 'Horizontal diagonal line cutting smoothly across the lower two-thirds.'
+    }
+  },
+  {
+    id: 'women-travel-balcony-morning',
+    title: 'The Old Town Balcony Morning',
+    gender: 'women',
+    category: 'Travel',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'European wrought-iron balcony, seaside hotel terrace, or rooftop overlook',
+    recommendedOutfit: 'Breezy linen sundress or white oversized robe with coffee cup',
+    tags: ['travel', 'balcony', 'morning', 'wanderlust', 'lifestyle'],
+    popularityScore: 96,
+    aspectRatio: 'tall',
+    instructions: {
+      bodyPositioning: 'Stand leaning against the ornate balcony railing with back half-turned to camera.',
+      handPlacement: 'Both hands resting on the iron rail, one hand holding an espresso saucer.',
+      legPositioning: 'Weight on rear leg, front ankle relaxed.',
+      headDirection: 'Turn head over shoulder looking back toward the room with a morning smile.',
+      facialExpression: 'Sun-kissed, vibrant, relaxed vacation glow.',
+      bodyPosture: 'Loose, natural, enjoying the morning breeze.'
+    },
+    guidance: {
+      cameraAngle: 'Shoot from inside the balcony doorway looking out, framing with the door jambs.',
+      lighting: 'Fresh morning golden sunlight wrapping around the subject’s hair.',
+      background: 'Terracotta rooftops, cobblestone streets, or morning sea mist.',
+      outfitSuggestions: 'Light white linen that catches translucent morning rays.',
+      compositionTips: 'Use architectural doorway as a frame-within-a-frame.'
+    }
+  },
+  {
+    id: 'women-couple-slow-dance',
+    title: 'The Streetlamp Slow Dance Dip',
+    gender: 'women',
+    category: 'Couple',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Empty city plaza at dusk, wet cobblestone street, or quiet park under streetlamp',
+    recommendedOutfit: 'Flowing evening gown and tailored dark suit',
+    tags: ['couple', 'dance', 'romance', 'dip', 'cinematic', 'love'],
+    popularityScore: 98,
+    featured: true,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Gentle classical dance dip: partner supports lower back while subject arches back with grace.',
+      handPlacement: 'One arm draped lovingly around partner’s shoulder/neck; other hand held securely in partner’s hand.',
+      legPositioning: 'Partner steps forward to brace weight; subject extends front leg back in a clean line.',
+      headDirection: 'Tilt head backward, eyes laughing up toward partner’s eyes.',
+      facialExpression: 'Joyful, deeply connected, genuine laughter.',
+      bodyPosture: 'Fluid sweeping back arch with full trust.'
+    },
+    guidance: {
+      cameraAngle: 'Waist-height wide portrait capturing full bodies and street reflections.',
+      lighting: 'Backlit streetlamp casting long romantic shadows on wet pavement.',
+      background: 'Dusk urban skyline with soft ambient city bokeh.',
+      outfitSuggestions: 'Evening dress with movement and fluid hemline.',
+      compositionTips: 'Position the couple in the intersection of rule-of-thirds lines.'
+    }
+  },
+  {
+    id: 'men-traditional-royal-sherwani',
+    title: 'The Royal Heritage Sherwani & Shawl Drape',
+    gender: 'men',
+    category: 'Traditional',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Palace courtyard, heritage fort archways, or grand marble staircase',
+    recommendedOutfit: 'Embroidered bandhgala sherwani with a folded pashmina shawl over one shoulder',
+    tags: ['traditional', 'sherwani', 'royal', 'wedding', 'heritage', 'kurta'],
+    popularityScore: 97,
+    aspectRatio: 'tall',
+    instructions: {
+      bodyPositioning: 'Stand upright with chest lifted 3 inches; 30-degree quarter turn away from lens.',
+      handPlacement: 'One hand holds the drape of the shawl at rib height; other hand loosely clasps antique ring or watch.',
+      legPositioning: 'Feet shoulder-width apart, weight anchored on rear leg with regal stability.',
+      headDirection: 'Head held proud, gaze directed slightly over camera right into the distance.',
+      facialExpression: 'Stoic, aristocratic, composed calm dignity.',
+      bodyPosture: 'Impeccable royal spine posture, squared shoulders.'
+    },
+    guidance: {
+      cameraAngle: 'Chest to knee level, slightly low angle to accentuate stature and heritage archways.',
+      lighting: 'Side-directional natural sunlight carving deep textures across the embroidery.',
+      background: 'Sandstone jaali lattice, grand carved wooden doors, or antique pillar colonnade.',
+      outfitSuggestions: 'Structured raw silk or jacquard weave with textured contrast borders.',
+      compositionTips: 'Use architectural arches to frame the silhouette centrally.'
+    }
+  },
+  {
+    id: 'men-streetwear-cargo-hoodie',
+    title: 'The Brutalist Concrete Oversized Hoodie Stance',
+    gender: 'men',
+    category: 'Streetwear',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Brutalist concrete parking garage, underground tunnel, or industrial overpass',
+    recommendedOutfit: 'Heavyweight boxy washed black hoodie, baggy parachute pants, high-top chunky sneakers',
+    tags: ['streetwear', 'hoodie', 'brutalist', 'urban', 'oversized', 'y2k'],
+    popularityScore: 95,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Stand facing camera with feet slightly wider than shoulders, relaxed slouch in upper shoulders.',
+      handPlacement: 'Both hands loosely tucked into the front kangaroo pouch or cargo side pockets.',
+      legPositioning: 'Wide athletic plant, knees slightly soft, toes pointed outward 15 degrees.',
+      headDirection: 'Tilt chin down slightly so hood rim casts subtle shadow over eye level.',
+      facialExpression: 'Effortless street nonchalance, neutral or micro-smirk.',
+      bodyPosture: 'Boxy streetwear silhouette emphasizing the oversized drop-shoulder cut.'
+    },
+    guidance: {
+      cameraAngle: 'Knee level wide-angle (24mm equivalent) looking upward for dynamic sneaker scale.',
+      lighting: 'Overhead tube lighting or sharp single-side tungsten beam.',
+      background: 'Exposed concrete pillar with stencil graffiti or industrial metal conduit.',
+      outfitSuggestions: 'Heavy cotton fleece (450+ GSM) with matte fabric texture.',
+      compositionTips: 'Subject vertically centered, bottom edge framing footwear tightly.'
+    }
+  },
+  {
+    id: 'men-sitting-cafe-reading',
+    title: 'The Parisian Morning Press & Espresso',
+    gender: 'men',
+    category: 'Sitting',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Outdoor sidewalk cafe with round bistro table, awning shadow, and cobblestones',
+    recommendedOutfit: 'Relaxed linen shirt with rolled sleeves, pleated chinos, tortoiseshell glasses',
+    tags: ['sitting', 'cafe', 'lifestyle', 'reading', 'espresso', 'editorial'],
+    popularityScore: 92,
+    aspectRatio: 'square',
+    instructions: {
+      bodyPositioning: 'Sit angled 45 degrees at bistro chair, leaning forward onto the table with one forearm.',
+      handPlacement: 'One hand holds an unfolded art book or newspaper; other hand lightly holds espresso demitasse cup.',
+      legPositioning: 'Legs crossed at ankles under the small marble bistro table.',
+      headDirection: 'Eyes cast down toward reading material, head tilted 10 degrees down.',
+      facialExpression: 'Absorbed in thought, authentic relaxed intellectual mood.',
+      bodyPosture: 'Casual European street-life posture, natural curve in thoracic spine.'
+    },
+    guidance: {
+      cameraAngle: 'Table-top height looking past a foreground blurred water glass or espresso spoon.',
+      lighting: 'Diffused morning light under cafe awning with soft shadows.',
+      background: 'Blur of passing bicycles, classic street architecture, or French bistro glass.',
+      outfitSuggestions: 'Natural off-white linen or light knitted polo.',
+      compositionTips: 'Foreground elements (coffee cup, napkin) create rich cinematic depth.'
+    }
+  },
+  {
+    id: 'men-gym-dumbbell-rack',
+    title: 'The Heavy Dumbbell Rest & Chalk Focus',
+    gender: 'men',
+    category: 'Gym',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Old-school iron gym, barbell platform, or heavy dumbbell row station',
+    recommendedOutfit: 'Sleeveless heavyweight drop-arm tank or compression tee, training shorts, wrist wraps',
+    tags: ['gym', 'fitness', 'workout', 'iron', 'muscle', 'gains'],
+    popularityScore: 96,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Seated on flat bench between sets, elbows resting on knees, torso leaning forward 30 degrees.',
+      handPlacement: 'Hands dusted in chalk, clapping softly or resting on knees highlighting vascularity.',
+      legPositioning: 'Feet planted firm and wide on gym rubber flooring.',
+      headDirection: 'Gaze lowered into middle distance as if catching breath before next set.',
+      facialExpression: 'Intense mental focus, raw athletic determination.',
+      bodyPosture: 'Broad shoulders flared, back muscles engaged and delineated.'
+    },
+    guidance: {
+      cameraAngle: 'Seated eye-level straight-on or 30-degree profile.',
+      lighting: 'Harsh overhead spot lighting creating deep rim highlights on deltoids and forearms.',
+      background: 'Chrome dumbbell rack receding in sharp bokeh.',
+      outfitSuggestions: 'Black, charcoal, or dark grey athletic apparel.',
+      compositionTips: 'Leading diagonal lines from barbell benches pointing toward athlete.'
+    }
+  },
+  {
+    id: 'men-travel-vintage-defender',
+    title: 'The Overland Expedition Tailgate Rest',
+    gender: 'men',
+    category: 'Travel',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Mountain lookout, gravel switchback, or desert highway edge beside 4x4',
+    recommendedOutfit: 'Utility canvas field jacket, rugged denim, worn leather lace-up boots',
+    tags: ['travel', 'adventure', 'overland', 'road-trip', 'wilderness', 'rugged'],
+    popularityScore: 94,
+    aspectRatio: 'tall',
+    instructions: {
+      bodyPositioning: 'Lean back casually against vehicle spare tire or hood with one foot hitched on the bumper.',
+      handPlacement: 'One hand resting on hip, other holding metal camp thermos or binoculars.',
+      legPositioning: 'One leg grounded straight, opposite knee bent resting on running board.',
+      headDirection: 'Looking out across valley horizon, jawline highlighted by wind.',
+      facialExpression: 'Wanderer reflection, relaxed adventurous calmness.',
+      bodyPosture: 'Rugged, grounded stance weathered by the elements.'
+    },
+    guidance: {
+      cameraAngle: 'Low angle showing scale of vehicle tires and vast alpine background.',
+      lighting: 'Late afternoon side-rake golden hour light catching dusty metal textures.',
+      background: 'Mountain ridge line, alpine pine forests, or desert canyon.',
+      outfitSuggestions: 'Earthy textures: waxed canvas, corduroy collar, heavyweight denim.',
+      compositionTips: 'Vehicle anchors one third of frame, traveler and horizon occupy remaining two thirds.'
+    }
+  },
+  {
+    id: 'women-ethnic-anarkali-flare',
+    title: 'The Royal Lucknowi Anarkali Twirl Flare',
+    gender: 'women',
+    category: 'Ethnic',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1583391733975-ae4dd794b0df?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Haveli courtyard, mirror palace (Sheesh Mahal), or antique stone patio',
+    recommendedOutfit: 'Full-flared chikankari or gota-patti Anarkali suit with sheer organza dupatta',
+    tags: ['ethnic', 'anarkali', 'traditional', 'twirl', 'indian', 'festive'],
+    popularityScore: 98,
+    aspectRatio: 'tall',
+    instructions: {
+      bodyPositioning: 'Initiate a graceful half-spin: torso decelerating as the fabric flare reaches maximum circular volume.',
+      handPlacement: 'Both hands lightly guiding the dupatta or extended outward at wrist level with graceful classical mudra curve.',
+      legPositioning: 'Weight on the ball of the pivot foot, front foot stepping out lightly.',
+      headDirection: 'Turn chin toward lens over trailing shoulder, catching the light in hair ornaments.',
+      facialExpression: 'Radiant smile or playful candid joy in motion.',
+      bodyPosture: 'Spine extended tall, ribcage lifted to let the skirt flare unimpeded.'
+    },
+    guidance: {
+      cameraAngle: 'Shoot from waist level with fast shutter speed (1/500s or faster) to freeze fabric motion crisp.',
+      lighting: 'Backlit sunlight illuminating the translucent organza and zari embroidery.',
+      background: 'Ornate Mughal arches, floral stone inlays, or cascading marigold backdrop.',
+      outfitSuggestions: 'Layered georgette or mulmul fabric with at least 8 meters of flare.',
+      compositionTips: 'Leave ample headroom and floor space so the circular fabric flare isn’t cropped.'
+    }
+  },
+  {
+    id: 'women-traditional-saree-jhumka',
+    title: 'The Temple Saree & Jhumka Touch',
+    gender: 'women',
+    category: 'Traditional',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Traditional veranda, temple entrance steps, or carved doorway with brass lamps',
+    recommendedOutfit: 'Pure Kanjeevaram or Banarasi silk saree with gold zari border and statement jhumkas',
+    tags: ['traditional', 'saree', 'jhumka', 'heritage', 'indian', 'portrait'],
+    popularityScore: 99,
+    featured: true,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Side-on three-quarter profile pose, standing close to a carved wooden door frame.',
+      handPlacement: 'Near hand gently touches the hanging gold jhumka earring at lobe; other hand holds saree pleats at hip.',
+      legPositioning: 'Subtle cross of the feet at ankles, creating a gentle feminine hourglass silhouette.',
+      headDirection: 'Tilt head slightly toward the touching hand, eyes gazing shyly downward at 45 degrees.',
+      facialExpression: 'Subtle serene smile, graceful traditional elegance.',
+      bodyPosture: 'Long neck, soft dropped shoulders, pallu draped neatly across left shoulder.'
+    },
+    guidance: {
+      cameraAngle: 'Eye-level portrait (85mm focal length) focusing sharply on the jhumka and eye lashes.',
+      lighting: 'Soft warm window light glancing across the silk sheen and gold threadwork.',
+      background: 'Deep wooden carved door panels or raw brick with soft warm bokeh.',
+      outfitSuggestions: 'Rich contrasting blouse with high neckline or temple jewellery borders.',
+      compositionTips: 'Rule-of-thirds alignment on the earring and eye line.'
+    }
+  },
+  {
+    id: 'women-western-trench-walk',
+    title: 'The St. Germain Oversized Wool Trench Mid-Stride',
+    gender: 'women',
+    category: 'Western',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Haussmannian avenue, rain-slicked city sidewalk, or bridge over river',
+    recommendedOutfit: 'Floor-length tailored camel/black wool trench coat, pointed leather ankle boots, structured leather tote',
+    tags: ['western', 'trench', 'fashion', 'street-style', 'parisian', 'stride'],
+    popularityScore: 97,
+    aspectRatio: 'tall',
+    instructions: {
+      bodyPositioning: 'Natural street walking stride directed toward camera, coat tails billowing behind.',
+      handPlacement: 'One hand thrust into deep coat pocket; other hand holding sunglasses or leather bag handle.',
+      legPositioning: 'Front foot stepping forward confidently with heel striking pavement, back heel lifting.',
+      headDirection: 'Face forward, looking slightly beyond camera with purposeful momentum.',
+      facialExpression: 'High-fashion determination, sharp eyes, slight parted lips.',
+      bodyPosture: 'Upright, commanding runway posture adapted to wet street environment.'
+    },
+    guidance: {
+      cameraAngle: 'Knee height, tracking backward with subject as she walks toward lens.',
+      lighting: 'Overcast diffused sky providing even, soft studio-grade light outdoors.',
+      background: 'Classic limestone facades, wrought iron balconies, and yellow street reflections.',
+      outfitSuggestions: 'Heavy wool or double-breasted gabardine coat with substantial collar.',
+      compositionTips: 'Center subject in vertical frame, allowing street perspective lines to converge behind.'
+    }
+  },
+  {
+    id: 'women-mirror-selfie-flash',
+    title: 'The Flash Flare Boutique Mirror Selfie',
+    gender: 'women',
+    category: 'Mirror Selfie',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Minimalist full-length gilded mirror, luxury elevator, or dimly lit dressing salon',
+    recommendedOutfit: 'Little black slip dress or fitted blazer with layered silver chains and pointed heels',
+    tags: ['mirror-selfie', 'flash', 'aesthetic', 'party', 'instagram', 'glow'],
+    popularityScore: 96,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Stand angled 30 degrees to the full-length mirror, popping one hip sideways.',
+      handPlacement: 'Phone held at cheek level angled down; opposite hand in back pocket or hanging loose at side.',
+      legPositioning: 'Forward leg extended pointing toe toward mirror, back leg bearing 80% body weight.',
+      headDirection: 'Tilt head slightly toward phone, looking through screen into mirror reflection.',
+      facialExpression: 'Chic, understated, relaxed confident gaze.',
+      bodyPosture: 'Elongated spine with hip cocked for classic silhouette curve.'
+    },
+    guidance: {
+      cameraAngle: 'Mirror reflection angle, phone lens positioned at upper-chest height.',
+      lighting: 'Direct phone flash fired into mirror creating artistic retro starburst flare.',
+      background: 'Clean boutique mirror frame, antique wallpaper, or hotel elevator woodwork.',
+      outfitSuggestions: 'Dark monochrome tones with subtle sheen or metallic accessories.',
+      compositionTips: 'Phone screen and flash burst aligned near upper left third.'
+    }
+  },
+  {
+    id: 'women-gym-barbell-squat',
+    title: 'The Chalked Grip & Barbell Platform Focus',
+    gender: 'women',
+    category: 'Gym',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Olympic lifting platform, cross-training box, or industrial power rack',
+    recommendedOutfit: 'Seamless compression gym leggings, ribbed sports crop top, lifting belt and flat training shoes',
+    tags: ['gym', 'fitness', 'squat', 'strength', 'athletic', 'power'],
+    popularityScore: 93,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Standing tall behind the racked barbell, hands gripping knurled steel outside shoulders.',
+      handPlacement: 'Both hands set firmly on the bar, chalk dust visible on fingers and thumb knuckles.',
+      legPositioning: 'Shoulder-width athletic stance, glutes engaged, ready to unrack.',
+      headDirection: 'Eyes locked on mirror straight ahead through the center of the barbell.',
+      facialExpression: 'Unshakable mental clarity, fierce workout mindset.',
+      bodyPosture: 'Lats packed tight, chest puffed, core braced 360 degrees.'
+    },
+    guidance: {
+      cameraAngle: 'Shoot through the round rubber bumper plates from 45-degree angle.',
+      lighting: 'Side kicker light tracing shoulder muscles and spine definition.',
+      background: 'Industrial steel power cages, chalk buckets, and wooden lifting platforms.',
+      outfitSuggestions: 'Solid monochrome activewear (black, charcoal, or forest dark tone).',
+      compositionTips: 'The barbell creates a strong horizontal geometric anchor across the frame.'
+    }
+  },
+  {
+    id: 'women-portrait-shadow-venetian',
+    title: 'The Venetian Blind Geometric Shadow Play',
+    gender: 'women',
+    category: 'Portrait',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Minimalist white room with large window fitted with horizontal Venetian blinds',
+    recommendedOutfit: 'Simple ribbed turtleneck or silk camisole allowing shadows to trace the neck and chest',
+    tags: ['portrait', 'shadow', 'geometric', 'noir', 'cinematic', 'art'],
+    popularityScore: 99,
+    featured: true,
+    aspectRatio: 'square',
+    instructions: {
+      bodyPositioning: 'Position face directly in the stripe pattern cast by afternoon sun through blinds.',
+      handPlacement: 'One hand with delicate fingers lightly parting two blind slats near face level.',
+      legPositioning: 'Close tight framing (bust to forehead); body stance relaxed.',
+      headDirection: 'Turn face 45 degrees so shadows create zebra diagonal bands across eyes and cheekbones.',
+      facialExpression: 'Enigmatic, cinematic, deep emotional eye contact with camera.',
+      bodyPosture: 'Neck gently extended, chin slightly tilted toward the light beam.'
+    },
+    guidance: {
+      cameraAngle: 'Tight 85mm portrait at exact eye level, shallow depth of field (f/2.0).',
+      lighting: 'Direct, unfiltered hard sunlight cutting through narrow slat apertures.',
+      background: 'Muted shadow gradient on matte white wall behind.',
+      outfitSuggestions: 'Pure black or pure white with zero prints to avoid competing with shadow lines.',
+      compositionTips: 'Align one horizontal light slit directly across the subject’s irises.'
+    }
+  },
+  {
+    id: 'couple-back-to-back-editorial',
+    title: 'The High-Fashion Back-to-Back Editorial Duo',
+    gender: 'unisex',
+    category: 'Couple',
+    difficulty: 'Medium',
+    coverImage: 'https://images.unsplash.com/photo-1494774157365-9e04c6720e47?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Seamless studio cyclorama, brutalist concrete wall, or modern art gallery',
+    recommendedOutfit: 'Complementary tailored dark suits or structured monochrome coats',
+    tags: ['couple', 'editorial', 'vogue', 'duo', 'studio', 'power-couple'],
+    popularityScore: 97,
+    aspectRatio: 'portrait',
+    instructions: {
+      bodyPositioning: 'Both subjects stand back-to-back, shoulder blades lightly touching for structural support.',
+      handPlacement: 'Partners let outside arms hang loose or tuck thumb into trousers waistband.',
+      legPositioning: 'Firm vertical stance, feet anchored parallel with subtle asymmetrical weight shift.',
+      headDirection: 'One subject looks forward to camera; partner turns head in pure profile to side.',
+      facialExpression: 'High-fashion detachment, mutual respect, effortless synergy.',
+      bodyPosture: 'Rigid editorial geometry with complementary silhouette heights.'
+    },
+    guidance: {
+      cameraAngle: 'Chest height straight-on, symmetrical central framing.',
+      lighting: 'Dual softboxes creating balanced rim highlights on both profiles.',
+      background: 'Neutral concrete or seamless grey backdrop.',
+      outfitSuggestions: 'Matching black-and-charcoal tailored suits or architectural trench coats.',
+      compositionTips: 'Strict vertical symmetry dividing the frame equally between both subjects.'
+    }
+  },
+  {
+    id: 'couple-whisper-golden-hour',
+    title: 'The Sunset Dune Whisper & Laughter',
+    gender: 'unisex',
+    category: 'Couple',
+    difficulty: 'Easy',
+    coverImage: 'https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?q=80&w=1080&auto=format&fit=crop',
+    recommendedSetting: 'Sandy dunes, coastal bluffs, or open meadow at final 15 minutes of sunset',
+    recommendedOutfit: 'Bohemian linen shirts, cream knit sweaters, or flowy barefoot vacation attire',
+    tags: ['couple', 'golden-hour', 'whisper', 'candid', 'laughter', 'romance'],
+    popularityScore: 98,
+    aspectRatio: 'tall',
+    instructions: {
+      bodyPositioning: 'Partners standing close, one whispering an inside joke into the other’s ear.',
+      handPlacement: 'Whispering partner cups hand gently around partner’s jaw; listening partner holds partner’s forearm.',
+      legPositioning: 'Casual barefoot stance in sand or grass, weight shifting inward together.',
+      headDirection: 'Listening partner throws head back in genuine candid laughter; whispering partner smiles warmly.',
+      facialExpression: 'Authentic joy, unrestrained laughter, pure warmth.',
+      bodyPosture: 'Organic, loving, relaxed body contact without stiffness.'
+    },
+    guidance: {
+      cameraAngle: 'Medium portrait framing at chest height with golden rim backlight.',
+      lighting: 'Low-angle golden hour backlight producing brilliant hair halation.',
+      background: 'Warm gradient sky, undulating sand dunes, or waving golden grass.',
+      outfitSuggestions: 'Warm neutral tones: cream, oatmeal, khaki, or washed terracotta.',
+      compositionTips: 'Capture the in-between micro-moment of spontaneous laughter.'
+    }
   }
 ];
 

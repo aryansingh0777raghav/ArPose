@@ -61,6 +61,7 @@ export const PoseCard: React.FC<PoseCardProps> = ({ pose, priority = false }) =>
           src={pose.coverImage}
           alt={pose.title}
           fill
+          unoptimized={Boolean(pose.isCustom || pose.coverImage.startsWith('data:') || pose.coverImage.startsWith('blob:'))}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           priority={priority}
           onLoad={() => setImageLoaded(true)}
@@ -75,12 +76,17 @@ export const PoseCard: React.FC<PoseCardProps> = ({ pose, priority = false }) =>
             <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-full backdrop-blur-md shadow-sm ${getDifficultyColor(pose.difficulty)}`}>
               {pose.difficulty}
             </span>
-            {pose.trending && (
+            {pose.isCustom ? (
+              <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-full bg-emerald-600/90 text-white backdrop-blur-md font-semibold">
+                <Sparkles className="w-2.5 h-2.5" />
+                Custom AI
+              </span>
+            ) : pose.trending ? (
               <span className="hidden sm:inline-flex items-center gap-0.5 text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-full bg-black/70 text-white backdrop-blur-md">
                 <Sparkles className="w-2.5 h-2.5" />
                 Trending
               </span>
-            )}
+            ) : null}
           </div>
 
           <button

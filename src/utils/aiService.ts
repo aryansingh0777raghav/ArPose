@@ -1,4 +1,5 @@
 import { AIConfig, AIPoseSuggestionRequest, AIPoseSuggestionResponse, PhotoAnalysisFeedback } from '@/types/ai';
+import { Pose } from '@/types/pose';
 
 export const PROVIDER_MODELS: Record<string, { label: string; value: string; vision: boolean }[]> = {
   groq: [
@@ -287,6 +288,155 @@ Output ONLY a valid JSON object matching this schema:
     console.warn('Vision analysis failed, fallback to local critique:', err);
     return getOfflinePhotoFeedback();
   }
+}
+
+/**
+ * AI Pose Interpreter: Analyzes an uploaded reference image (Pinterest, Instagram, or local gallery)
+ * and breaks it down into a complete step-by-step performance & photography guide.
+ */
+export async function analyzeUploadedPoseImage(
+  base64Image: string,
+  config: AIConfig
+): Promise<Partial<Pose>> {
+  const hasKey = config.apiKey && config.apiKey.trim().length > 5;
+
+  if (!hasKey) {
+    return getOfflineCustomPoseGuide();
+  }
+
+  const prompt = `You are a world-class editorial photography and body posture director at ArPose.
+The user has attached their own reference pose image.
+Analyze this exact pose and reverse-engineer it so anyone can perform and shoot it.
+Return ONLY a valid JSON object matching this exact schema:
+{
+  "title": "Creative Editorial Pose Name",
+  "gender": "men", "women", or "unisex",
+  "category": "Casual", "Streetwear", "Formal", "Traditional", "Standing", "Sitting", "Portrait", "Mirror Selfie", "Travel", "Outdoor", or "Couple",
+  "difficulty": "Easy", "Medium", or "Advanced",
+  "recommendedSetting": "Setting or background description",
+  "recommendedOutfit": "Clothing and wardrobe suggestions",
+  "tags": ["tag1", "tag2", "tag3"],
+  "instructions": {
+    "bodyPositioning": "Detailed torso angle and body positioning",
+    "handPlacement": "Exact instruction for both hands",
+    "legPositioning": "Exact stance, feet, and leg position",
+    "headDirection": "Chin tilt, angle, and gaze direction",
+    "facialExpression": "Eyes, mouth, tension release, emotion",
+    "bodyPosture": "Spine elongation, shoulder relaxation, core"
+  },
+  "guidance": {
+    "cameraAngle": "Best lens height (low, eye, chest), angle and distance",
+    "lighting": "Directional key light, window or rim light advice",
+    "background": "Separation, depth, and backdrop advice",
+    "outfitSuggestions": "Fabric drape and color contrasts",
+    "compositionTips": "Rule of thirds, diagonals, framing margins"
+  }
+}`;
+
+  try {
+    let rawText = '';
+    const cleanBase64 = base64Image.includes(',') ? base64Image.split(',')[1] : base64Image;
+
+    if (config.provider === 'openai' || config.provider === 'groq' || config.provider === 'custom') {
+      const url = config.provider === 'groq'
+        ? 'https://api.groq.com/openai/v1/chat/completions'
+        : config.provider === 'openai'
+        ? 'https://api.openai.com/v1/chat/completions'
+        : (config.customEndpoint || 'https://api.openai.com/v1/chat/completions');
+
+      const model = config.model || (config.provider === 'groq' ? 'llama-3.2-11b-vision-preview' : 'gpt-4o-mini');
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.apiKey.trim()}`
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: 'You are an editorial photography director. Return valid JSON only, no markdown wrapping.' },
+            {
+              role: 'user',
+              content: [
+                { type: 'text', text: prompt },
+                {
+                  type: 'image_url',
+                  image_url: { url: `data:image/jpeg;base64,${cleanBase64}` }
+                }
+              ]
+            }
+          ],
+          temperature: 0.4,
+        })
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      rawText = data.choices?.[0]?.message?.content || '';
+    } else if (config.provider === 'gemini') {
+      const model = config.model || 'gemini-1.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${config.apiKey.trim()}`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: prompt },
+                {
+                  inlineData: {
+                    mimeType: 'image/jpeg',
+                    data: cleanBase64
+                  }
+                }
+              ]
+            }
+          ],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+
+      if (!res.ok) throw new Error(`Gemini vision HTTP ${res.status}`);
+      const data = await res.json();
+      rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    const clean = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+    return JSON.parse(clean);
+  } catch (err) {
+    console.warn('AI pose reverse-engineering failed, fallback to local director:', err);
+    return getOfflineCustomPoseGuide();
+  }
+}
+
+function getOfflineCustomPoseGuide(): Partial<Pose> {
+  return {
+    title: 'Custom Analyzed Reference Pose',
+    gender: 'unisex',
+    category: 'Casual',
+    difficulty: 'Medium',
+    recommendedSetting: 'Minimal architectural backdrop, textured wall, or open shade',
+    recommendedOutfit: 'Neutral tones, structured outerwear, or tailored minimalist garments',
+    tags: ['custom', 'analyzed', 'editorial', 'reference'],
+    instructions: {
+      bodyPositioning: 'Angle your torso 30-45 degrees relative to the lens to build three-dimensional depth and slimming lines.',
+      handPlacement: 'Give hands purpose: lightly touch collar, cuff, pocket rim, or rest one hand naturally along the hip with thumb visible.',
+      legPositioning: 'Transfer 70% of body weight to your rear leg. Let front knee bend inward gently toward your center axis.',
+      headDirection: 'Tilt chin slightly down by 5-10 degrees and turn head toward the primary light source.',
+      facialExpression: 'Relax the jawline, separate teeth slightly behind soft lips, and focus your eyes with calm intent.',
+      bodyPosture: 'Keep spine elongated, pull shoulder blades gently back and down, and breathe out slowly before shutter release.'
+    },
+    guidance: {
+      cameraAngle: 'Shoot at chest to waist level to preserve natural body proportions and avoid lens distortion.',
+      lighting: 'Position subject so directional light wraps around one cheekbone, creating subtle chiaroscuro contrast.',
+      background: 'Maintain at least 4-6 feet of separation between subject and background for natural depth of field.',
+      outfitSuggestions: 'Wear solid colors or monochromatic tones that complement your skin tone without busy graphic patterns.',
+      compositionTips: 'Align eyes along the upper horizontal rule-of-thirds grid line and allow negative space in the gaze direction.'
+    }
+  };
 }
 
 // ---------------- LOCAL / OFFLINE EXPERT DIRECTOR ENGINE ----------------

@@ -17,8 +17,11 @@ import {
 } from 'lucide-react';
 import { Pose } from '@/types/pose';
 import { POSES_DATA } from '@/data/poses';
+import { getCustomUserPoses } from '@/utils/storage';
 import { playTimerBeep, playShutterSound } from '@/utils/audio';
 import { CameraCaptureModal } from './CameraCaptureModal';
+import { UploadPoseModal } from '../pose/UploadPoseModal';
+import { ImagePlus } from 'lucide-react';
 
 interface CameraViewfinderProps {
   initialPoseId?: string | null;
@@ -44,6 +47,7 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
   const [colorMode, setColorMode] = useState<'color' | 'bw'>('color');
 
   // Ghost / Reference Overlay
+  const [customPoses, setCustomPoses] = useState<Pose[]>([]);
   const [selectedPose, setSelectedPose] = useState<Pose | null>(() => {
     if (initialPoseId) {
       return POSES_DATA.find((p) => p.id === initialPoseId) || POSES_DATA[0];
@@ -54,6 +58,16 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
   const [showGhost, setShowGhost] = useState<boolean>(true);
   const [flipGhost, setFlipGhost] = useState<boolean>(false);
   const [showControlsDrawer, setShowControlsDrawer] = useState<boolean>(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+
+  useEffect(() => {
+    const customs = getCustomUserPoses();
+    setCustomPoses(customs);
+    if (initialPoseId) {
+      const match = [...customs, ...POSES_DATA].find((p) => p.id === initialPoseId);
+      if (match) setSelectedPose(match);
+    }
+  }, [initialPoseId]);
 
   // Shutter & Captures
   const [isShutterActive, setIsShutterActive] = useState(false);
@@ -351,6 +365,7 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
                 src={selectedPose.coverImage}
                 alt="Pose ghost overlay"
                 fill
+                unoptimized={Boolean(selectedPose.isCustom || selectedPose.coverImage.startsWith('data:') || selectedPose.coverImage.startsWith('blob:'))}
                 className="object-contain filter grayscale contrast-[1.4] brightness-125"
               />
             </div>
@@ -452,10 +467,60 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
 
           {/* Switch Pose Quick Strip */}
           <div className="mt-3 pt-3 border-t border-white/10">
-            <span className="text-[10px] font-mono text-neutral-400 uppercase block mb-1.5">
-              Switch Guide Pose
-            </span>
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[10px] font-mono text-neutral-400 uppercase">
+                Switch Guide Pose
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsUploadModalOpen(true)}
+                className="text-[10px] font-mono uppercase text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-semibold"
+              >
+                <ImagePlus className="w-3 h-3" />
+                <span>+ Attach Photo</span>
+              </button>
+            </div>
+
+            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none items-center">
+              {/* Quick Attach Pose Button in strip */}
+              <button
+                type="button"
+                onClick={() => setIsUploadModalOpen(true)}
+                className="flex-shrink-0 w-12 h-16 rounded-md border border-dashed border-emerald-500/60 bg-emerald-950/30 hover:bg-emerald-900/40 text-emerald-400 flex flex-col items-center justify-center gap-1 transition-all"
+                title="Attach your own photo from device"
+              >
+                <ImagePlus className="w-4 h-4" />
+                <span className="text-[8px] font-mono uppercase leading-tight font-bold">Upload</span>
+              </button>
+
+              {/* Custom User Poses First */}
+              {customPoses.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => {
+                    setSelectedPose(p);
+                    setShowGhost(true);
+                  }}
+                  type="button"
+                  className={`flex-shrink-0 relative w-12 h-16 rounded-md overflow-hidden border transition-all ${
+                    selectedPose.id === p.id ? 'border-emerald-400 ring-2 ring-emerald-400 scale-105 shadow-md' : 'border-emerald-600/50 opacity-80'
+                  }`}
+                  title={`${p.title} (Your Upload)`}
+                >
+                  <Image
+                    src={p.coverImage}
+                    alt={p.title}
+                    fill
+                    unoptimized={Boolean(p.isCustom || p.coverImage.startsWith('data:') || p.coverImage.startsWith('blob:'))}
+                    className="object-cover filter grayscale contrast-125"
+                  />
+                  <span className="absolute bottom-0 inset-x-0 bg-emerald-600/90 text-white text-[7px] font-mono uppercase text-center py-0.5">
+                    User
+                  </span>
+                </button>
+              ))}
+
+              {/* Curated Library Poses */}
               {POSES_DATA.map((p) => (
                 <button
                   key={p.id}
@@ -464,6 +529,7 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
                   className={`flex-shrink-0 relative w-12 h-16 rounded-md overflow-hidden border transition-all ${
                     selectedPose.id === p.id ? 'border-white scale-105 shadow-md' : 'border-neutral-700 opacity-60'
                   }`}
+                  title={p.title}
                 >
                   <Image
                     src={p.coverImage}
@@ -527,6 +593,17 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
           setIsCaptureModalOpen(false);
           setCapturedPhotoUrl(null);
           setCapturedBwPhotoUrl(null);
+        }}
+      />
+
+      {/* Upload Custom Pose Modal */}
+      <UploadPoseModal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+        onPoseCreated={(newPose) => {
+          setCustomPoses((prev) => [newPose, ...prev]);
+          setSelectedPose(newPose);
+          setShowGhost(true);
         }}
       />
     </div>

@@ -1,4 +1,4 @@
-import { PoseCollection } from '@/types/pose';
+import { Pose, PoseCollection } from '@/types/pose';
 import { AIConfig } from '@/types/ai';
 
 const FAVORITES_KEY = 'arpose_favorites';
@@ -6,6 +6,7 @@ const COLLECTIONS_KEY = 'arpose_collections';
 const RECENT_POSES_KEY = 'arpose_recent';
 const USER_PREFS_KEY = 'arpose_preferences';
 const AI_CONFIG_KEY = 'arpose_ai_config';
+const USER_POSES_KEY = 'arpose_user_poses';
 
 export interface UserPreferences {
   theme: 'light' | 'dark' | 'system';
@@ -245,6 +246,40 @@ export function clearAIConfig(): void {
   try {
     localStorage.removeItem(AI_CONFIG_KEY);
     window.dispatchEvent(new Event('arpose-ai-config-changed'));
+  } catch {
+    // Ignore
+  }
+}
+
+// ---------------- USER ATTACHED / CUSTOM POSES ----------------
+export function getCustomUserPoses(): Pose[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(USER_POSES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomUserPose(pose: Pose): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const current = getCustomUserPoses().filter(p => p.id !== pose.id);
+    const updated = [pose, ...current];
+    localStorage.setItem(USER_POSES_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event('arpose-custom-poses-changed'));
+  } catch (err) {
+    console.warn('Failed to save user pose to localStorage:', err);
+  }
+}
+
+export function deleteCustomUserPose(poseId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const current = getCustomUserPoses().filter(p => p.id !== poseId);
+    localStorage.setItem(USER_POSES_KEY, JSON.stringify(current));
+    window.dispatchEvent(new Event('arpose-custom-poses-changed'));
   } catch {
     // Ignore
   }

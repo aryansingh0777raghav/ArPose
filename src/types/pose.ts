@@ -66,6 +66,9 @@ export interface Pose {
   trending?: boolean;
   featured?: boolean;
   aspectRatio?: 'portrait' | 'square' | 'tall';
+  isCustom?: boolean;
+  createdAt?: number;
+  source?: 'preset' | 'user';
 }
 
 export interface PoseCollection {
