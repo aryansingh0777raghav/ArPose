@@ -221,13 +221,21 @@ export function saveUserPreferences(prefs: Partial<UserPreferences>): UserPrefer
 // ---------------- AI CONFIG (BYOK) ----------------
 export function getAIConfig(): AIConfig {
   if (typeof window === 'undefined') {
-    return { provider: 'groq', apiKey: '', model: 'llama-3.3-70b-versatile' };
+    return { provider: 'groq', apiKey: '', model: 'meta-llama/llama-4-scout-17b-16e-instruct' };
   }
   try {
     const raw = localStorage.getItem(AI_CONFIG_KEY);
-    return raw ? JSON.parse(raw) : { provider: 'groq', apiKey: '', model: 'llama-3.3-70b-versatile' };
+    if (!raw) {
+      return { provider: 'groq', apiKey: '', model: 'meta-llama/llama-4-scout-17b-16e-instruct' };
+    }
+    const parsed = JSON.parse(raw);
+    if (parsed.model === 'llama-3.2-11b-vision-preview' || !parsed.model) {
+      parsed.model = 'meta-llama/llama-4-scout-17b-16e-instruct';
+      localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(parsed));
+    }
+    return parsed;
   } catch {
-    return { provider: 'groq', apiKey: '', model: 'llama-3.3-70b-versatile' };
+    return { provider: 'groq', apiKey: '', model: 'meta-llama/llama-4-scout-17b-16e-instruct' };
   }
 }
 

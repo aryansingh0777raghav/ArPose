@@ -51,46 +51,77 @@ Return ONLY a valid JSON object matching this schema without any markdown format
 
     // 1. GROQ VISION
     if (provider === 'groq') {
-      const selectedModel = model || 'llama-3.2-11b-vision-preview';
-      const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey.trim()}`,
-        },
-        body: JSON.stringify({
-          model: selectedModel,
-          messages: [
-            {
-              role: 'system',
-              content: 'You are an editorial photography director. Return valid JSON only, without any markdown formatting or code blocks.',
-            },
-            {
-              role: 'user',
-              content: [
-                { type: 'text', text: prompt },
-                {
-                  type: 'image_url',
-                  image_url: { url: `data:image/jpeg;base64,${cleanBase64}` },
-                },
-              ],
-            },
-          ],
-          temperature: 0.2,
-          max_tokens: 1024,
-        }),
-      });
+      const candidateModels = [
+        'meta-llama/llama-4-scout-17b-16e-instruct',
+        'qwen/qwen3.8-27b',
+        'llama-3.2-90b-vision-preview',
+      ];
 
-      const data = await groqRes.json();
-      if (!groqRes.ok) {
-        const errorMsg = data?.error?.message || `Groq API Error: HTTP ${groqRes.status}`;
-        return NextResponse.json({ error: errorMsg }, { status: groqRes.status });
+      // If user specified a custom model that isn't the decommissioned one, prioritize it
+      if (model && model !== 'llama-3.2-11b-vision-preview' && !candidateModels.includes(model)) {
+        candidateModels.unshift(model);
       }
 
-      const rawText = data.choices?.[0]?.message?.content || '';
-      const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-      const parsed = JSON.parse(cleanJson);
-      return NextResponse.json({ success: true, pose: parsed });
+      let lastError = '';
+      for (const m of candidateModels) {
+        try {
+          const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${apiKey.trim()}`,
+            },
+            body: JSON.stringify({
+              model: m,
+              messages: [
+                {
+                  role: 'system',
+                  content: 'You are an editorial photography director. Return valid JSON only, without any markdown formatting or code blocks.',
+                },
+                {
+                  role: 'user',
+                  content: [
+                    { type: 'text', text: prompt },
+                    {
+                      type: 'image_url',
+                      image_url: { url: `data:image/jpeg;base64,${cleanBase64}` },
+                    },
+                  ],
+                },
+              ],
+              temperature: 0.2,
+              max_tokens: 1024,
+            }),
+          });
+
+          const data = await groqRes.json();
+          if (groqRes.ok) {
+            const rawText = data.choices?.[0]?.message?.content || '';
+            const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+            const parsed = JSON.parse(cleanJson);
+            return NextResponse.json({ success: true, pose: parsed, modelUsed: m });
+          } else {
+            lastError = data?.error?.message || `Groq API Error: HTTP ${groqRes.status}`;
+            console.warn(`Groq model ${m} failed:`, lastError);
+            if (
+              lastError.includes('decommissioned') ||
+              lastError.includes('not found') ||
+              lastError.includes('model_') ||
+              lastError.includes('does not exist')
+            ) {
+              continue;
+            }
+            return NextResponse.json({ error: lastError }, { status: groqRes.status });
+          }
+        } catch (e: unknown) {
+          lastError = e instanceof Error ? e.message : 'Groq connection failed';
+        }
+      }
+
+      return NextResponse.json(
+        { error: `Groq Vision models error: ${lastError}` },
+        { status: 400 }
+      );
     }
 
     // 2. GOOGLE GEMINI VISION

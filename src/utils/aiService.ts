@@ -3,9 +3,11 @@ import { Pose } from '@/types/pose';
 
 export const PROVIDER_MODELS: Record<string, { label: string; value: string; vision: boolean }[]> = {
   groq: [
+    { label: 'Llama 4 Scout 17B (Official Vision)', value: 'meta-llama/llama-4-scout-17b-16e-instruct', vision: true },
+    { label: 'Qwen 3.8 27B (Multimodal Vision)', value: 'qwen/qwen3.8-27b', vision: true },
+    { label: 'Llama 3.2 90B Vision (Deep Vision)', value: 'llama-3.2-90b-vision-preview', vision: true },
     { label: 'Llama 3.3 70B Versatile (Fast & Smart)', value: 'llama-3.3-70b-versatile', vision: false },
     { label: 'Llama 3.1 8B Instant (Ultra-Fast)', value: 'llama-3.1-8b-instant', vision: false },
-    { label: 'Llama 3.2 11B Vision (Vision Capable)', value: 'llama-3.2-11b-vision-preview', vision: true },
     { label: 'Mixtral 8x7B 32k', value: 'mixtral-8x7b-32768', vision: false },
   ],
   openai: [
@@ -222,7 +224,7 @@ Output ONLY a valid JSON object matching this schema:
         ? 'https://api.openai.com/v1/chat/completions'
         : (config.customEndpoint || 'https://api.openai.com/v1/chat/completions');
 
-      const model = config.model || (config.provider === 'groq' ? 'llama-3.2-11b-vision-preview' : 'gpt-4o-mini');
+      const model = config.model || (config.provider === 'groq' ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'gpt-4o-mini');
 
       const res = await fetch(url, {
         method: 'POST',

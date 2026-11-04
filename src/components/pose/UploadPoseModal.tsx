@@ -361,7 +361,7 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
                           onChange={(e) => setKeyProvider(e.target.value as any)}
                           className="text-[10px] p-1 rounded border border-light-grey dark:border-brand-800 bg-white dark:bg-[#1a1a1a] text-obsidian dark:text-pure-white"
                         >
-                          <option value="groq">Groq (Free Llama 3.2 Vision)</option>
+                          <option value="groq">Groq (Llama 4 Scout Vision)</option>
                           <option value="gemini">Google Gemini (Free 1.5 Flash)</option>
                           <option value="openai">OpenAI (GPT-4o)</option>
                         </select>
@@ -381,7 +381,7 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
                             const newCfg: AIConfig = {
                               provider: keyProvider,
                               apiKey: apiKeyInput.trim(),
-                              model: keyProvider === 'groq' ? 'llama-3.2-11b-vision-preview' : 'gemini-1.5-flash',
+                              model: keyProvider === 'groq' ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'gemini-1.5-flash',
                               temperature: 0.3
                             };
                             saveAIConfig(newCfg);
