@@ -1,0 +1,136 @@
+'use client';
+
+import React, { useState } from 'react';
+import Image from 'next/image';
+import { Download, RotateCcw, Sparkles, X, Check, Share2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+
+interface CameraCaptureModalProps {
+  isOpen: boolean;
+  photoUrl: string | null;
+  onRetake: () => void;
+  onClose: () => void;
+}
+
+export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
+  isOpen,
+  photoUrl,
+  onRetake,
+  onClose,
+}) => {
+  const router = useRouter();
+  const [downloaded, setDownloaded] = useState(false);
+
+  if (!isOpen || !photoUrl) return null;
+
+  const handleDownload = () => {
+    const link = document.createElement('a');
+    link.href = photoUrl;
+    link.download = `arpose-capture-${Date.now()}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setDownloaded(true);
+    setTimeout(() => setDownloaded(false), 2500);
+  };
+
+  const handleSendToAI = () => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('arpose_pending_photo_analysis', photoUrl);
+      router.push('/assistant?mode=analysis');
+    }
+  };
+
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        const blob = await (await fetch(photoUrl)).blob();
+        const file = new File([blob], 'arpose-photo.jpg', { type: 'image/jpeg' });
+        await navigator.share({
+          title: 'My Pose with ArPose.',
+          text: 'Captured using ArPose. Photography Guide.',
+          files: [file]
+        });
+      } catch {
+        // Ignored or cancelled
+      }
+    } else {
+      handleDownload();
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md animate-fadeIn">
+      <div className="relative w-full max-w-lg flex flex-col bg-[#111111] border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+        {/* Top header */}
+        <div className="flex items-center justify-between p-4 border-b border-white/10 text-white">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <h3 className="text-sm font-medium tracking-tight">Photograph Captured</h3>
+          </div>
+          <button
+            onClick={onClose}
+            type="button"
+            className="p-1.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Photo View */}
+        <div className="relative aspect-[3/4] w-full bg-black flex items-center justify-center overflow-hidden">
+          <Image
+            src={photoUrl}
+            alt="Captured pose preview"
+            fill
+            unoptimized
+            className="object-contain"
+          />
+        </div>
+
+        {/* Actions bar */}
+        <div className="p-4 bg-[#141414] border-t border-white/10 space-y-3">
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              onClick={onRetake}
+              type="button"
+              className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Retake Shot
+            </button>
+
+            <button
+              onClick={handleDownload}
+              type="button"
+              className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white text-black hover:bg-neutral-200 text-xs font-semibold transition-colors shadow-sm"
+            >
+              {downloaded ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Download className="w-3.5 h-3.5" />}
+              {downloaded ? 'Saved to Device' : 'Download Photo'}
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleSendToAI}
+              type="button"
+              className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white text-xs transition-colors"
+            >
+              <Sparkles className="w-3 h-3 text-amber-400" />
+              <span>Get AI Pose Critique</span>
+            </button>
+
+            <button
+              onClick={handleShare}
+              type="button"
+              className="p-2 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-white/80 hover:text-white transition-colors"
+              title="Share"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

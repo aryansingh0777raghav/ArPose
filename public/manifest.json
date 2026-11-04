@@ -1,0 +1,26 @@
+{
+  "name": "ArPose. — Photography & Pose Discovery",
+  "short_name": "ArPose.",
+  "description": "Every Pose Has a Story. Premium AI-Powered Photography & Pose Discovery PWA.",
+  "start_url": "/",
+  "id": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "orientation": "portrait-primary",
+  "categories": ["photography", "lifestyle", "education"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

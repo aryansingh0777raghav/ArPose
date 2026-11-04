@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <rect width="192" height="192" rx="42" fill="#111111"/>
+  <circle cx="96" cy="96" r="60" stroke="#333333" stroke-width="1.5" fill="none"/>
+  <text x="96" y="112" font-family="Georgia, 'Playfair Display', serif" font-size="52" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="-1">Ar.</text>
+</svg>
