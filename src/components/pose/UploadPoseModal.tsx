@@ -13,9 +13,9 @@ import {
   ChevronUp,
   Shirt,
   MapPin,
-  Sliders
+  ImagePlus
 } from 'lucide-react';
-import { Pose, PoseCategory, DifficultyLevel, GenderCategory } from '@/types/pose';
+import { Pose, PoseCategory, DifficultyLevel } from '@/types/pose';
 import { getAIConfig, saveCustomUserPose } from '@/utils/storage';
 import { analyzeUploadedPoseImage } from '@/utils/aiService';
 
@@ -63,6 +63,13 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
 
   if (!isOpen) return null;
 
+  const handleReset = () => {
+    setUploadedImage(null);
+    setHasAnalyzed(false);
+    setIsAnalyzing(false);
+    setTitle('');
+  };
+
   const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -71,7 +78,6 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
         const result = event.target?.result as string;
         setUploadedImage(result);
         setHasAnalyzed(false);
-        // Automatically start AI analysis for a smooth magical experience!
         runAIAnalysis(result);
       };
       reader.readAsDataURL(file);
@@ -154,6 +160,7 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
     const newPose = buildPoseObject();
     saveCustomUserPose(newPose);
     onPoseCreated?.(newPose);
+    handleReset();
     onClose();
   };
 
@@ -162,31 +169,44 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
     const newPose = buildPoseObject();
     saveCustomUserPose(newPose);
     onPoseCreated?.(newPose);
+    handleReset();
     onClose();
     router.push(`/camera?poseId=${newPose.id}`);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-obsidian/75 dark:bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-2xl max-h-[92vh] flex flex-col bg-white dark:bg-[#141414] border border-light-grey dark:border-brand-800 rounded-2xl shadow-2xl overflow-hidden">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          handleReset();
+          onClose();
+        }
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px] animate-fadeIn"
+    >
+      <div
+        className={`relative w-full ${
+          uploadedImage ? 'max-w-lg' : 'max-w-md'
+        } max-h-[88vh] flex flex-col bg-white dark:bg-[#151515] border border-light-grey dark:border-brand-800 rounded-2xl shadow-2xl overflow-hidden transition-all duration-300`}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 px-6 border-b border-light-grey/80 dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/40">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian shadow-sm">
-              <Sparkles className="w-4 h-4" />
+        <div className="flex items-center justify-between p-3.5 px-5 border-b border-light-grey/80 dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/40">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-obsidian text-white dark:bg-pure-white dark:text-obsidian shadow-sm">
+              <Sparkles className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-obsidian dark:text-pure-white">
-                Attach Custom Pose & AI Guide
+              <h3 className="text-xs sm:text-sm font-semibold text-obsidian dark:text-pure-white">
+                Attach Custom Pose
               </h3>
-              <p className="text-[11px] text-medium-grey">
-                Upload any pose from Pinterest, Instagram, or gallery. AI reverse-engineers the instructions.
-              </p>
             </div>
           </div>
 
           <button
-            onClick={onClose}
+            onClick={() => {
+              handleReset();
+              onClose();
+            }}
             type="button"
             className="p-1.5 rounded-full hover:bg-light-grey dark:hover:bg-brand-800 text-medium-grey hover:text-obsidian dark:hover:text-pure-white transition-colors"
           >
@@ -195,21 +215,21 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto space-y-6 text-xs text-dark-grey dark:text-brand-300">
-          {/* Image Upload Zone */}
+        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs text-dark-grey dark:text-brand-300">
+          {/* STATE 1: Choose photo (Zero scroll needed, compact & instant) */}
           {!uploadedImage ? (
-            <div className="relative border-2 border-dashed border-light-grey dark:border-brand-800 rounded-2xl p-8 text-center hover:border-obsidian dark:hover:border-pure-white transition-all bg-soft-white/40 dark:bg-brand-900/10">
-              <div className="w-14 h-14 rounded-full bg-soft-white dark:bg-brand-900 border border-light-grey dark:border-brand-800 flex items-center justify-center mx-auto text-medium-grey mb-3 shadow-sm">
-                <Upload className="w-6 h-6 text-obsidian dark:text-pure-white" />
+            <div className="relative border-2 border-dashed border-light-grey dark:border-brand-800 hover:border-obsidian dark:hover:border-pure-white rounded-xl p-6 text-center transition-all bg-soft-white/40 dark:bg-brand-900/10 cursor-pointer group">
+              <div className="w-12 h-12 rounded-full bg-white dark:bg-brand-900 border border-light-grey dark:border-brand-800 flex items-center justify-center mx-auto text-obsidian dark:text-pure-white mb-3 shadow-sm group-hover:scale-105 transition-transform">
+                <ImagePlus className="w-5 h-5 text-obsidian dark:text-pure-white" />
               </div>
               <h4 className="text-sm font-semibold text-obsidian dark:text-pure-white mb-1">
-                Upload Pose Reference Image
+                Select Photo from Device
               </h4>
-              <p className="text-xs text-medium-grey max-w-sm mx-auto mb-3">
-                Select any photo from your phone or desktop. Our AI will analyze the body positioning and provide camera angles.
+              <p className="text-[11px] text-medium-grey max-w-xs mx-auto mb-4 leading-relaxed">
+                Choose any photo from gallery or Pinterest. Our AI will analyze the pose and guide your camera shot.
               </p>
-              <span className="inline-flex px-3.5 py-1.5 rounded-full bg-obsidian text-white dark:bg-pure-white dark:text-obsidian font-medium text-xs shadow-sm">
-                Choose Photograph
+              <span className="inline-flex px-4 py-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian font-semibold text-xs shadow-sm hover:opacity-90 transition-opacity">
+                Choose Photo
               </span>
               <input
                 type="file"
@@ -219,10 +239,10 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
               />
             </div>
           ) : (
+            /* STATE 2: Image Preview & AI Breakdown */
             <div className="space-y-4">
-              {/* Image Preview & AI status */}
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 rounded-xl bg-soft-white dark:bg-brand-900/30 border border-light-grey/80 dark:border-brand-800/80">
-                <div className="relative w-28 h-36 rounded-lg overflow-hidden border border-light-grey dark:border-brand-800 flex-shrink-0 bg-black">
+              <div className="flex items-start gap-3.5 p-3 rounded-xl bg-soft-white dark:bg-brand-900/30 border border-light-grey/80 dark:border-brand-800/80">
+                <div className="relative w-20 h-24 sm:w-24 sm:h-32 rounded-lg overflow-hidden border border-light-grey dark:border-brand-800 flex-shrink-0 bg-black">
                   <Image
                     src={uploadedImage}
                     alt="Attached pose reference"
@@ -232,29 +252,33 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
                   />
                 </div>
 
-                <div className="flex-1 space-y-2 text-center sm:text-left">
-                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
-                      Attached Locally
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
+                      Local
                     </span>
                     {isAnalyzing && (
                       <span className="text-[10px] font-mono text-medium-grey animate-pulse flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-amber-400" />
-                        AI Reverse-Engineering Pose...
+                        <Sparkles className="w-3 h-3 text-amber-500" />
+                        AI Analyzing...
                       </span>
                     )}
                   </div>
 
-                  <h4 className="text-base font-bold text-obsidian dark:text-pure-white">
-                    {title || 'Analyzing Pose Structure...'}
-                  </h4>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Pose title..."
+                    className="w-full text-xs font-semibold bg-transparent border-b border-light-grey dark:border-brand-800 pb-0.5 text-obsidian dark:text-pure-white focus:outline-none"
+                  />
 
-                  <p className="text-xs text-medium-grey leading-relaxed">
-                    {bodyPositioning || 'Extracting body angles, hand placements, and camera framing...'}
+                  <p className="text-[11px] text-medium-grey line-clamp-2 leading-relaxed">
+                    {bodyPositioning || 'Reverse-engineering body alignment and camera framing...'}
                   </p>
 
-                  <div className="pt-1 flex items-center gap-2 justify-center sm:justify-start">
-                    <label className="text-[11px] text-medium-grey hover:text-obsidian dark:hover:text-pure-white cursor-pointer underline">
+                  <div className="flex items-center gap-2 pt-1">
+                    <label className="text-[10px] text-medium-grey hover:text-obsidian dark:hover:text-pure-white cursor-pointer underline">
                       Change Photo
                       <input
                         type="file"
@@ -268,7 +292,7 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
                       <button
                         type="button"
                         onClick={() => runAIAnalysis(uploadedImage)}
-                        className="text-[11px] text-obsidian dark:text-pure-white font-medium hover:underline flex items-center gap-1 ml-2"
+                        className="text-[10px] text-obsidian dark:text-pure-white font-medium hover:underline flex items-center gap-1 ml-1"
                       >
                         <Sparkles className="w-3 h-3 text-amber-500" />
                         Re-Analyze
@@ -278,187 +302,126 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
                 </div>
               </div>
 
-              {/* Pose Metadata Inputs */}
-              {hasAnalyzed && (
-                <div className="space-y-4 pt-1">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="text-[10px] font-mono uppercase text-medium-grey block mb-1">
-                        Pose Title
-                      </label>
-                      <input
-                        type="text"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        className="w-full p-2 text-xs rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white font-medium"
-                      />
-                    </div>
+              {/* Categorization Pickers */}
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <label className="text-[9px] font-mono uppercase text-medium-grey block mb-1">
+                    Category
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value as PoseCategory)}
+                    className="w-full p-1.5 text-xs rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white"
+                  >
+                    {['Casual', 'Streetwear', 'Formal', 'Traditional', 'Ethnic', 'Western', 'Fashion', 'Standing', 'Sitting', 'Portrait', 'Mirror Selfie', 'Travel', 'Outdoor', 'Couple'].map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
 
-                    <div>
-                      <label className="text-[10px] font-mono uppercase text-medium-grey block mb-1">
-                        Category
-                      </label>
-                      <select
-                        value={category}
-                        onChange={(e) => setCategory(e.target.value as PoseCategory)}
-                        className="w-full p-2 text-xs rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white"
-                      >
-                        {['Casual', 'Streetwear', 'Formal', 'Traditional', 'Ethnic', 'Western', 'Fashion', 'Standing', 'Sitting', 'Portrait', 'Mirror Selfie', 'Travel', 'Outdoor', 'Couple'].map((c) => (
-                          <option key={c} value={c}>{c}</option>
-                        ))}
-                      </select>
-                    </div>
+                <div>
+                  <label className="text-[9px] font-mono uppercase text-medium-grey block mb-1">
+                    Difficulty
+                  </label>
+                  <select
+                    value={difficulty}
+                    onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
+                    className="w-full p-1.5 text-xs rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white"
+                  >
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+              </div>
 
-                    <div>
-                      <label className="text-[10px] font-mono uppercase text-medium-grey block mb-1">
-                        Difficulty
-                      </label>
-                      <select
-                        value={difficulty}
-                        onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
-                        className="w-full p-2 text-xs rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white"
-                      >
-                        <option value="Easy">Easy</option>
-                        <option value="Medium">Medium</option>
-                        <option value="Advanced">Advanced</option>
-                      </select>
-                    </div>
+              {/* Step-by-Step Instructions Preview */}
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-mono uppercase text-medium-grey">
+                    AI Guidance Breakdown
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowAdvancedEdit(!showAdvancedEdit)}
+                    className="text-[10px] text-medium-grey hover:text-obsidian dark:hover:text-pure-white flex items-center gap-1"
+                  >
+                    <span>{showAdvancedEdit ? 'Less' : 'More Details'}</span>
+                    {showAdvancedEdit ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                  </button>
+                </div>
+
+                <div className="p-3 rounded-lg border border-light-grey/80 dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/20 space-y-1.5">
+                  <div>
+                    <span className="font-mono text-[9px] uppercase text-medium-grey block">Body & Pose:</span>
+                    <p className="text-obsidian dark:text-pure-white text-[11px] font-medium leading-relaxed">{bodyPositioning}</p>
                   </div>
-
-                  {/* Wardrobe & Setting */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3 rounded-lg border border-light-grey/80 dark:border-brand-800 bg-white dark:bg-[#161616]">
-                      <span className="font-mono text-[10px] uppercase text-medium-grey block mb-1 flex items-center gap-1">
-                        <Shirt className="w-3 h-3" /> Recommended Outfit
-                      </span>
-                      <input
-                        type="text"
-                        value={recommendedOutfit}
-                        onChange={(e) => setRecommendedOutfit(e.target.value)}
-                        className="w-full text-xs bg-transparent border-b border-light-grey dark:border-brand-800 pb-1 text-obsidian dark:text-pure-white focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="p-3 rounded-lg border border-light-grey/80 dark:border-brand-800 bg-white dark:bg-[#161616]">
-                      <span className="font-mono text-[10px] uppercase text-medium-grey block mb-1 flex items-center gap-1">
-                        <MapPin className="w-3 h-3" /> Recommended Setting
-                      </span>
-                      <input
-                        type="text"
-                        value={recommendedSetting}
-                        onChange={(e) => setRecommendedSetting(e.target.value)}
-                        className="w-full text-xs bg-transparent border-b border-light-grey dark:border-brand-800 pb-1 text-obsidian dark:text-pure-white focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  {/* AI Generated Step-by-Step Guidance Preview */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-mono uppercase text-medium-grey">
-                        AI Step-by-Step Instructions
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowAdvancedEdit(!showAdvancedEdit)}
-                        className="text-[10px] text-medium-grey hover:text-obsidian dark:hover:text-pure-white flex items-center gap-1"
-                      >
-                        <span>{showAdvancedEdit ? 'Hide Details' : 'View / Edit All Steps'}</span>
-                        {showAdvancedEdit ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                      </button>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl border border-light-grey/80 dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/20 space-y-2">
-                      <div>
-                        <span className="font-mono text-[10px] uppercase text-medium-grey block">Body & Torso:</span>
-                        <p className="text-obsidian dark:text-pure-white font-medium mt-0.5">{bodyPositioning}</p>
-                      </div>
-                      <div>
-                        <span className="font-mono text-[10px] uppercase text-medium-grey block">Hand Placement:</span>
-                        <p className="text-obsidian dark:text-pure-white font-medium mt-0.5">{handPlacement}</p>
-                      </div>
-                    </div>
-
-                    {showAdvancedEdit && (
-                      <div className="space-y-3 pt-2 animate-fadeIn">
-                        <div>
-                          <label className="text-[10px] font-mono uppercase text-medium-grey block mb-1">Leg Positioning</label>
-                          <input
-                            type="text"
-                            value={legPositioning}
-                            onChange={(e) => setLegPositioning(e.target.value)}
-                            className="w-full p-2 text-xs rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="text-[10px] font-mono uppercase text-medium-grey block mb-1">Head & Gaze Direction</label>
-                          <input
-                            type="text"
-                            value={headDirection}
-                            onChange={(e) => setHeadDirection(e.target.value)}
-                            className="w-full p-2 text-xs rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="text-[10px] font-mono uppercase text-medium-grey block mb-1">Camera Height & Angle</label>
-                          <input
-                            type="text"
-                            value={cameraAngle}
-                            onChange={(e) => setCameraAngle(e.target.value)}
-                            className="w-full p-2 text-xs rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="text-[10px] font-mono uppercase text-medium-grey block mb-1">Monochrome Lighting Direction</label>
-                          <input
-                            type="text"
-                            value={lighting}
-                            onChange={(e) => setLighting(e.target.value)}
-                            className="w-full p-2 text-xs rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white"
-                          />
-                        </div>
-                      </div>
-                    )}
+                  <div>
+                    <span className="font-mono text-[9px] uppercase text-medium-grey block">Hands:</span>
+                    <p className="text-obsidian dark:text-pure-white text-[11px] font-medium leading-relaxed">{handPlacement}</p>
                   </div>
                 </div>
-              )}
+
+                {showAdvancedEdit && (
+                  <div className="space-y-2 pt-1 animate-fadeIn">
+                    <div>
+                      <label className="text-[9px] font-mono uppercase text-medium-grey block mb-0.5">Camera Angle</label>
+                      <input
+                        type="text"
+                        value={cameraAngle}
+                        onChange={(e) => setCameraAngle(e.target.value)}
+                        className="w-full p-1.5 text-xs rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[9px] font-mono uppercase text-medium-grey block mb-0.5">Lighting</label>
+                      <input
+                        type="text"
+                        value={lighting}
+                        onChange={(e) => setLighting(e.target.value)}
+                        className="w-full p-1.5 text-xs rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
 
-        {/* Modal Footer Actions */}
-        <div className="p-4 px-6 border-t border-light-grey/80 dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/50 flex flex-col sm:flex-row items-center justify-between gap-3 flex-shrink-0">
+        {/* Modal Footer (Sticky, always in view) */}
+        <div className="p-3 px-5 border-t border-light-grey/80 dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/50 flex items-center justify-between gap-2 flex-shrink-0">
           <button
             type="button"
-            onClick={onClose}
-            className="text-xs text-medium-grey hover:text-obsidian dark:hover:text-pure-white order-2 sm:order-1"
+            onClick={() => {
+              handleReset();
+              onClose();
+            }}
+            className="text-xs text-medium-grey hover:text-obsidian dark:hover:text-pure-white px-2 py-1.5"
           >
             Cancel
           </button>
 
           {uploadedImage && (
-            <div className="flex items-center gap-2.5 w-full sm:w-auto order-1 sm:order-2">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleSaveOnly}
                 disabled={isAnalyzing}
-                className="flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-light-grey dark:border-brand-800 bg-white dark:bg-brand-900 hover:bg-light-grey dark:hover:bg-brand-800 text-obsidian dark:text-pure-white text-xs font-medium transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl border border-light-grey dark:border-brand-800 bg-white dark:bg-brand-900 hover:bg-light-grey dark:hover:bg-brand-800 text-obsidian dark:text-pure-white text-xs font-medium transition-colors disabled:opacity-50 inline-flex items-center gap-1.5"
               >
                 <Check className="w-3.5 h-3.5" />
-                <span>Save to Library</span>
+                <span>Save</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleSaveAndLaunchCamera}
                 disabled={isAnalyzing}
-                className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 text-xs font-semibold shadow-md transition-all disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 text-xs font-semibold shadow-md transition-all disabled:opacity-50 inline-flex items-center gap-1.5"
               >
                 <Camera className="w-3.5 h-3.5" />
-                <span>Try in Camera Guide</span>
+                <span>Try In Camera</span>
               </button>
             </div>
           )}
