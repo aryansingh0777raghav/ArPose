@@ -45,7 +45,7 @@ export const PWAInstallBanner: React.FC = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-20 sm:bottom-6 right-4 left-4 sm:left-auto sm:max-w-sm z-40 p-4 rounded-2xl bg-obsidian text-pure-white border border-white/20 shadow-2xl backdrop-blur-md animate-fadeIn flex items-center justify-between gap-3">
+    <div className="fixed bottom-20 sm:bottom-6 right-4 left-4 sm:left-auto sm:max-w-sm z-40 p-4 rounded-2xl bg-obsidian text-white border border-white/20 shadow-2xl backdrop-blur-md animate-fadeIn flex items-center justify-between gap-3">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-xl bg-white text-obsidian flex items-center justify-center font-bold font-editorial text-base shadow-sm">
           A.

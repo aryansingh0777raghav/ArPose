@@ -130,7 +130,7 @@ export default function SavedPage() {
           <button
             onClick={() => setIsCreateModalOpen(true)}
             type="button"
-            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian text-xs font-medium hover:opacity-90 transition-opacity shadow-sm"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian text-xs font-medium hover:opacity-90 transition-opacity shadow-sm"
           >
             <FolderPlus className="w-4 h-4" />
             <span>New Collection</span>
@@ -204,7 +204,7 @@ export default function SavedPage() {
                   key={col.id}
                   className={`flex-shrink-0 flex items-center gap-2 p-2.5 px-4 rounded-xl border transition-all ${
                     isSelected
-                      ? 'border-obsidian bg-obsidian text-pure-white dark:border-pure-white dark:bg-pure-white dark:text-obsidian shadow-sm'
+                      ? 'border-obsidian bg-obsidian text-white dark:border-pure-white dark:bg-pure-white dark:text-obsidian shadow-sm'
                       : 'border-light-grey dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/40 text-dark-grey dark:text-brand-300 hover:border-medium-grey'
                   }`}
                 >
@@ -372,7 +372,7 @@ export default function SavedPage() {
                 <button
                   type="submit"
                   disabled={!newCollectionName.trim()}
-                  className="px-4 py-1.5 rounded-lg bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian text-xs font-semibold disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-lg bg-obsidian text-white dark:bg-pure-white dark:text-obsidian text-xs font-semibold disabled:opacity-50"
                 >
                   Create
                 </button>

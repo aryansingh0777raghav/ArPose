@@ -182,16 +182,15 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ initialPoseI
 
     ctx.drawImage(video, 0, 0, width, height);
 
-    // Apply high-contrast monochrome grade to match ArPose aesthetic!
+    // Apply editorial monochrome grade to match ArPose aesthetic with realistic skin tones
     const imgData = ctx.getImageData(0, 0, width, height);
     const d = imgData.data;
     for (let i = 0; i < d.length; i += 4) {
-      const v = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114);
-      // Contrast stretch
-      const contrast = 1.15;
-      const factor = (259 * (contrast * 255 + 255)) / (255 * (259 - contrast * 255));
-      const contrasted = factor * (v - 128) + 128;
-      const clamped = Math.min(255, Math.max(0, contrasted));
+      // Perceptual Rec. 709 luminance
+      const lum = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+      // Gentle photographic contrast enhancement
+      const contrasted = (lum - 128) * 1.1 + 128;
+      const clamped = Math.min(255, Math.max(0, Math.round(contrasted)));
       d[i] = clamped;
       d[i + 1] = clamped;
       d[i + 2] = clamped;

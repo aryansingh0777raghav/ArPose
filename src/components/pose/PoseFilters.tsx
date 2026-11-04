@@ -79,7 +79,7 @@ export const PoseFilters: React.FC<PoseFiltersProps> = ({
               }}
               className={`px-3.5 py-1 text-xs font-medium rounded-full capitalize transition-all ${
                 gender === g
-                  ? 'bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian shadow-sm'
+                  ? 'bg-obsidian text-white dark:bg-pure-white dark:text-obsidian shadow-sm'
                   : 'text-medium-grey hover:text-obsidian dark:hover:text-pure-white'
               }`}
             >
@@ -100,7 +100,7 @@ export const PoseFilters: React.FC<PoseFiltersProps> = ({
               onClick={() => onCategoryChange(cat)}
               className={`whitespace-nowrap px-3 py-1.5 rounded-full transition-all text-xs font-medium ${
                 isSelected
-                  ? 'bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian'
+                  ? 'bg-obsidian text-white dark:bg-pure-white dark:text-obsidian'
                   : 'bg-soft-white dark:bg-brand-900/60 text-dark-grey dark:text-brand-300 hover:bg-light-grey dark:hover:bg-brand-800 border border-light-grey/80 dark:border-brand-800/80'
               }`}
             >
@@ -124,7 +124,7 @@ export const PoseFilters: React.FC<PoseFiltersProps> = ({
               onClick={() => onDifficultyChange(diff)}
               className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono transition-colors ${
                 selectedDifficulty === diff
-                  ? 'bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian'
+                  ? 'bg-obsidian text-white dark:bg-pure-white dark:text-obsidian'
                   : 'text-medium-grey hover:text-obsidian dark:hover:text-pure-white'
               }`}
             >

@@ -36,7 +36,7 @@ export default function TipsPage() {
                 type="button"
                 className={`w-full text-left p-4 rounded-xl border transition-all flex flex-col space-y-1.5 ${
                   isSelected
-                    ? 'border-obsidian bg-obsidian text-pure-white dark:border-pure-white dark:bg-pure-white dark:text-obsidian shadow-sm'
+                    ? 'border-obsidian bg-obsidian text-white dark:border-pure-white dark:bg-pure-white dark:text-obsidian shadow-sm'
                     : 'border-light-grey dark:border-brand-800 bg-white dark:bg-[#141414] text-obsidian dark:text-pure-white hover:border-medium-grey'
                 }`}
               >

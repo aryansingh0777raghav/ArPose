@@ -98,7 +98,7 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-light-grey/80 dark:border-brand-800 bg-soft-white/40 dark:bg-brand-900/30">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian">
+            <div className="p-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian">
               <Key className="w-4 h-4" />
             </div>
             <div>
@@ -142,7 +142,7 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({
                   onClick={() => handleProviderChange(p)}
                   className={`py-2 px-3 rounded-lg border text-xs font-medium uppercase tracking-wider transition-all ${
                     provider === p
-                      ? 'border-obsidian bg-obsidian text-pure-white dark:border-white dark:bg-pure-white dark:text-obsidian shadow-sm'
+                      ? 'border-obsidian bg-obsidian text-white dark:border-white dark:bg-pure-white dark:text-obsidian shadow-sm'
                       : 'border-light-grey dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/40 text-dark-grey dark:text-brand-300 hover:border-medium-grey'
                   }`}
                 >
@@ -272,7 +272,7 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            className="px-4 py-2 rounded-xl bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 font-medium text-xs shadow-sm transition-all"
+            className="px-4 py-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 font-medium text-xs shadow-sm transition-all"
           >
             Save Configuration
           </button>

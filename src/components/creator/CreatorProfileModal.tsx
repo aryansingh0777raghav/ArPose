@@ -143,7 +143,7 @@ export const CreatorProfileModal: React.FC<CreatorProfileModalProps> = ({ isOpen
                 href={CREATOR_PROFILE.portfolioUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center justify-center gap-2 p-2.5 rounded-lg border border-obsidian/20 dark:border-white/20 bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 transition-all font-medium text-xs shadow-sm"
+                className="group flex items-center justify-center gap-2 p-2.5 rounded-lg border border-obsidian/20 dark:border-white/20 bg-obsidian text-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 transition-all font-medium text-xs shadow-sm"
               >
                 <span>Portfolio</span>
                 <ExternalLink className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -193,7 +193,7 @@ export const CreatorProfileModal: React.FC<CreatorProfileModalProps> = ({ isOpen
                         {project.title}
                       </span>
                       {project.highlight && (
-                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian">
+                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-obsidian text-white dark:bg-pure-white dark:text-obsidian">
                           Core
                         </span>
                       )}

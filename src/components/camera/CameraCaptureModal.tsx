@@ -60,13 +60,19 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-lg flex flex-col bg-[#111111] border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-fadeIn"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-md sm:max-w-lg max-h-[92vh] flex flex-col bg-[#121212] border border-white/15 rounded-2xl overflow-hidden shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Top header */}
-        <div className="flex items-center justify-between p-4 border-b border-white/10 text-white">
+        <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-white/10 text-white flex-shrink-0 bg-[#161616]">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <h3 className="text-sm font-medium tracking-tight">Photograph Captured</h3>
+            <h3 className="text-xs sm:text-sm font-semibold tracking-tight">Photograph Captured</h3>
           </div>
           <button
             onClick={onClose}
@@ -78,7 +84,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
         </div>
 
         {/* Photo View */}
-        <div className="relative aspect-[3/4] w-full bg-black flex items-center justify-center overflow-hidden">
+        <div className="relative flex-1 min-h-[260px] max-h-[58vh] w-full bg-black flex items-center justify-center overflow-hidden">
           <Image
             src={photoUrl}
             alt="Captured pose preview"
@@ -89,12 +95,12 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
         </div>
 
         {/* Actions bar */}
-        <div className="p-4 bg-[#141414] border-t border-white/10 space-y-3">
+        <div className="p-3.5 sm:p-4 bg-[#161616] border-t border-white/10 space-y-2.5 flex-shrink-0">
           <div className="grid grid-cols-2 gap-2.5">
             <button
               onClick={onRetake}
               type="button"
-              className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-colors"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Retake Shot
@@ -103,7 +109,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
             <button
               onClick={handleDownload}
               type="button"
-              className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white text-black hover:bg-neutral-200 text-xs font-semibold transition-colors shadow-sm"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white text-black hover:bg-neutral-200 text-xs font-semibold transition-colors shadow-sm"
             >
               {downloaded ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Download className="w-3.5 h-3.5" />}
               {downloaded ? 'Saved to Device' : 'Download Photo'}

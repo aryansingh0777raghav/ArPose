@@ -70,7 +70,7 @@ export default function HomePage() {
             />
             <button
               type="submit"
-              className="absolute right-2 px-4 py-2 rounded-full bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian text-xs font-medium hover:opacity-90 transition-opacity"
+              className="absolute right-2 px-4 py-2 rounded-full bg-obsidian text-white dark:bg-pure-white dark:text-obsidian text-xs font-medium hover:opacity-90 transition-opacity"
             >
               Search
             </button>
@@ -259,7 +259,7 @@ export default function HomePage() {
 
           <div className="flex-1 space-y-4">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian">
+              <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-obsidian text-white dark:bg-pure-white dark:text-obsidian">
                 {poseOfTheDay.difficulty}
               </span>
               <span className="text-xs font-mono uppercase text-medium-grey">
@@ -289,7 +289,7 @@ export default function HomePage() {
             <div className="flex items-center gap-3 pt-2">
               <Link
                 href={`/pose/${poseOfTheDay.id}`}
-                className="px-4 py-2 rounded-xl bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian text-xs font-medium hover:opacity-90 transition-opacity inline-flex items-center gap-2"
+                className="px-4 py-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian text-xs font-medium hover:opacity-90 transition-opacity inline-flex items-center gap-2"
               >
                 <span>Read Full Guidance</span>
                 <ArrowRight className="w-3.5 h-3.5" />

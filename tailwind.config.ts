@@ -11,6 +11,7 @@ const config: Config = {
     extend: {
       colors: {
         obsidian: '#111111',
+        'pure-white': '#FFFFFF',
         'soft-white': '#F7F7F7',
         'light-grey': '#EAEAEA',
         'medium-grey': '#777777',

@@ -118,7 +118,7 @@ export const AIPoseAssistant: React.FC = () => {
       {/* BYOK Status Banner */}
       <div className="p-4 rounded-xl border border-light-grey dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian">
+          <div className="p-2 rounded-lg bg-obsidian text-white dark:bg-pure-white dark:text-obsidian">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
@@ -314,7 +314,7 @@ export const AIPoseAssistant: React.FC = () => {
                 onClick={() => handleGenerate()}
                 disabled={isGenerating}
                 type="button"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 transition-all font-medium text-xs shadow-md disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 transition-all font-medium text-xs shadow-md disabled:opacity-50"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{isGenerating ? 'Directing Poses...' : 'Generate Poses'}</span>
@@ -469,7 +469,7 @@ export const AIPoseAssistant: React.FC = () => {
                   type="button"
                   onClick={handleAnalyzePhoto}
                   disabled={isAnalyzing}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 text-xs font-semibold shadow-md disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 text-xs font-semibold shadow-md disabled:opacity-50"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>{isAnalyzing ? 'Analyzing Alignment...' : 'Analyze Photograph'}</span>

@@ -31,7 +31,7 @@ export const BottomNav: React.FC = () => {
                 aria-label="Open Camera Guide"
                 className="relative -top-3 flex flex-col items-center group"
               >
-                <div className="w-13 h-13 p-3 rounded-full bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian shadow-xl border-2 border-white dark:border-brand-950 transition-transform active:scale-90 group-hover:scale-105 flex items-center justify-center">
+                <div className="w-13 h-13 p-3 rounded-full bg-obsidian text-white dark:bg-pure-white dark:text-obsidian shadow-xl border-2 border-white dark:border-brand-950 transition-transform active:scale-90 group-hover:scale-105 flex items-center justify-center">
                   <Camera className="w-6 h-6" />
                 </div>
                 <span className="text-[10px] font-medium text-obsidian dark:text-pure-white mt-1">

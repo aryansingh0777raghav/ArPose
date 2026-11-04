@@ -70,7 +70,7 @@ export default function PoseDetailPage() {
         <p className="text-xs text-medium-grey">The requested pose may have been moved or does not exist.</p>
         <Link
           href="/explore"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian text-xs"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian text-white dark:bg-pure-white dark:text-obsidian text-xs"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Return to Explore</span>
@@ -143,7 +143,7 @@ export default function PoseDetailPage() {
             type="button"
             className={`p-2 rounded-full border transition-colors ${
               isSaved
-                ? 'bg-obsidian text-pure-white border-obsidian dark:bg-pure-white dark:text-obsidian dark:border-pure-white'
+                ? 'bg-obsidian text-white border-obsidian dark:bg-pure-white dark:text-obsidian dark:border-pure-white'
                 : 'border-light-grey dark:border-brand-800 hover:bg-light-grey dark:hover:bg-brand-800 text-medium-grey'
             }`}
             title={isSaved ? 'Remove from Saved' : 'Save Pose'}
@@ -172,7 +172,7 @@ export default function PoseDetailPage() {
                   type="button"
                   className={`p-2 rounded-lg text-xs font-medium border text-left flex items-center justify-between transition-colors ${
                     inCol
-                      ? 'border-obsidian bg-obsidian text-pure-white dark:border-white dark:bg-pure-white dark:text-obsidian'
+                      ? 'border-obsidian bg-obsidian text-white dark:border-white dark:bg-pure-white dark:text-obsidian'
                       : 'border-light-grey dark:border-brand-800 hover:bg-soft-white dark:hover:bg-brand-900'
                   }`}
                 >
@@ -253,7 +253,7 @@ export default function PoseDetailPage() {
           {/* Primary Action Button: "Try This Pose" */}
           <Link
             href={`/camera?poseId=${pose.id}`}
-            className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 font-semibold text-sm shadow-xl transition-all active:scale-[0.99]"
+            className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 font-semibold text-sm shadow-xl transition-all active:scale-[0.99]"
           >
             <Camera className="w-4 h-4" />
             <span>Try This Pose In Camera Guide</span>

@@ -60,7 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreatorModal }) => {
                 href={item.href}
                 className={`relative px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 ${
                   isActive
-                    ? 'bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian shadow-sm'
+                    ? 'bg-obsidian text-white dark:bg-pure-white dark:text-obsidian shadow-sm'
                     : 'text-dark-grey dark:text-brand-300 hover:text-obsidian dark:hover:text-pure-white hover:bg-soft-white dark:hover:bg-brand-900/50'
                 }`}
               >

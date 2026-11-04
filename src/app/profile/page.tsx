@@ -119,7 +119,7 @@ export default function ProfilePage() {
               onClick={() => setTheme(mode)}
               className={`p-3 rounded-xl border flex flex-col items-center justify-center gap-2 transition-all ${
                 theme === mode
-                  ? 'border-obsidian bg-obsidian text-pure-white dark:border-pure-white dark:bg-pure-white dark:text-obsidian shadow-sm'
+                  ? 'border-obsidian bg-obsidian text-white dark:border-pure-white dark:bg-pure-white dark:text-obsidian shadow-sm'
                   : 'border-light-grey dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/30 text-dark-grey dark:text-brand-300 hover:border-medium-grey'
               }`}
             >
@@ -155,7 +155,7 @@ export default function ProfilePage() {
                 onClick={() => handleUpdateTimer(t)}
                 className={`py-2 rounded-lg border text-xs font-mono transition-all ${
                   cameraTimer === t
-                    ? 'border-obsidian bg-obsidian text-pure-white dark:border-pure-white dark:bg-pure-white dark:text-obsidian'
+                    ? 'border-obsidian bg-obsidian text-white dark:border-pure-white dark:bg-pure-white dark:text-obsidian'
                     : 'border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900/40 text-medium-grey'
                 }`}
               >
@@ -183,7 +183,7 @@ export default function ProfilePage() {
                 onClick={() => handleUpdateGrid(g.id)}
                 className={`py-2 px-3 rounded-lg border text-xs font-medium transition-all ${
                   gridType === g.id
-                    ? 'border-obsidian bg-obsidian text-pure-white dark:border-pure-white dark:bg-pure-white dark:text-obsidian'
+                    ? 'border-obsidian bg-obsidian text-white dark:border-pure-white dark:bg-pure-white dark:text-obsidian'
                     : 'border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900/40 text-medium-grey'
                 }`}
               >
@@ -215,7 +215,7 @@ export default function ProfilePage() {
       <section className="p-5 rounded-2xl border border-light-grey dark:border-brand-800 bg-white dark:bg-[#141414] space-y-4 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian">
+            <div className="p-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -323,7 +323,7 @@ export default function ProfilePage() {
           <button
             onClick={() => setIsCreatorModalOpen(true)}
             type="button"
-            className="px-4 py-2 rounded-xl bg-obsidian text-pure-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 text-xs font-medium transition-all shadow-sm"
+            className="px-4 py-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian hover:opacity-90 text-xs font-medium transition-all shadow-sm"
           >
             Open Architect Profile
           </button>
