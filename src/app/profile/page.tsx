@@ -40,13 +40,15 @@ export default function ProfilePage() {
   const [colCount, setColCount] = useState(0);
   const [recentCount, setRecentCount] = useState(0);
 
-  const [aiConfig, setAIConfig] = useState(getAIConfig());
+  const [mounted, setMounted] = useState(false);
+  const [aiConfig, setAIConfig] = useState({ provider: 'groq', apiKey: '', model: 'llama-3.3-70b-versatile' });
   const [isAIModalOpen, setIsAIModalOpen] = useState(false);
   const [isCreatorModalOpen, setIsCreatorModalOpen] = useState(false);
 
   const [cacheCleared, setCacheCleared] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const prefs = getUserPreferences();
     setCameraTimer(prefs.cameraTimer);
     setGridType(prefs.gridType);
@@ -56,6 +58,10 @@ export default function ProfilePage() {
     setColCount(getSavedCollections().length);
     setRecentCount(getRecentPoses().length);
     setAIConfig(getAIConfig());
+
+    const handleConfig = () => setAIConfig(getAIConfig());
+    window.addEventListener('arpose-ai-config-changed', handleConfig);
+    return () => window.removeEventListener('arpose-ai-config-changed', handleConfig);
   }, []);
 
   const handleUpdateTimer = (val: 0 | 3 | 5 | 10) => {
@@ -223,7 +229,7 @@ export default function ProfilePage() {
                 Bring Your Own Key (BYOK) AI
               </h2>
               <p className="text-xs text-medium-grey">
-                {aiConfig.apiKey ? `Configured for ${aiConfig.provider.toUpperCase()}` : 'No API key set (Running Offline Engine)'}
+                {mounted && aiConfig.apiKey ? `Configured for ${aiConfig.provider.toUpperCase()}` : 'No API key set (Running Offline Engine)'}
               </p>
             </div>
           </div>

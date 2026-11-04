@@ -26,9 +26,14 @@ export const AIPoseAssistant: React.FC = () => {
   const searchParams = useSearchParams();
   const initialMode = searchParams.get('mode') === 'analysis' ? 'analysis' : 'suggestions';
 
+  const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<'suggestions' | 'analysis'>(initialMode);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [aiConfig, setAIConfig] = useState<AIConfig>(getAIConfig());
+  const [aiConfig, setAIConfig] = useState<AIConfig>({
+    provider: 'groq',
+    apiKey: '',
+    model: 'llama-3.3-70b-versatile',
+  });
 
   // Form states for suggestions
   const [gender, setGender] = useState<'men' | 'women' | 'any'>('any');
@@ -47,7 +52,11 @@ export const AIPoseAssistant: React.FC = () => {
   const [analysisFeedback, setAnalysisFeedback] = useState<PhotoAnalysisFeedback | null>(null);
 
   useEffect(() => {
+    setMounted(true);
     setAIConfig(getAIConfig());
+
+    const handleConfigChange = () => setAIConfig(getAIConfig());
+    window.addEventListener('arpose-ai-config-changed', handleConfigChange);
 
     // Check if there is a pending image from camera capture
     if (typeof window !== 'undefined') {
@@ -58,6 +67,8 @@ export const AIPoseAssistant: React.FC = () => {
         sessionStorage.removeItem('arpose_pending_photo_analysis');
       }
     }
+
+    return () => window.removeEventListener('arpose-ai-config-changed', handleConfigChange);
   }, []);
 
   const handleGenerate = async (presetPrompt?: string) => {
@@ -127,11 +138,11 @@ export const AIPoseAssistant: React.FC = () => {
                 AI Photography Director
               </h3>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-light-grey dark:bg-brand-800 text-medium-grey">
-                {aiConfig.apiKey ? `${aiConfig.provider.toUpperCase()} Active` : 'Local Expert Engine'}
+                {mounted && aiConfig.apiKey ? `${aiConfig.provider.toUpperCase()} Active` : 'Local Expert Engine'}
               </span>
             </div>
             <p className="text-[11px] text-medium-grey mt-0.5">
-              {aiConfig.apiKey
+              {mounted && aiConfig.apiKey
                 ? `Using ${aiConfig.model} with your private BYOK credentials.`
                 : 'Runs seamlessly offline with curated professional photography rules.'}
             </p>

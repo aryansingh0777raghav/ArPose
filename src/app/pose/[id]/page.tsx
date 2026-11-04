@@ -21,6 +21,7 @@ import {
   Check
 } from 'lucide-react';
 import { POSES_DATA } from '@/data/poses';
+import { PoseCollection } from '@/types/pose';
 import { PoseCard } from '@/components/pose/PoseCard';
 import {
   isPoseFavorited,
@@ -53,7 +54,7 @@ export default function PoseDetailPage() {
 
   // Collection picker drawer
   const [showCollectionPicker, setShowCollectionPicker] = useState(false);
-  const [collections, setCollections] = useState(getSavedCollections());
+  const [collections, setCollections] = useState<PoseCollection[]>([]);
 
   useEffect(() => {
     if (pose) {
