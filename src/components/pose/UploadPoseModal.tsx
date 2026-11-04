@@ -1,18 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   X,
-  Upload,
   Sparkles,
   Camera,
   Check,
   ChevronDown,
   ChevronUp,
-  Shirt,
-  MapPin,
   ImagePlus
 } from 'lucide-react';
 import { Pose, PoseCategory, DifficultyLevel } from '@/types/pose';
@@ -31,6 +29,7 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
   onPoseCreated,
 }) => {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
 
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -61,7 +60,23 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
 
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Lock body scroll whenever modal is open so background never jumps or scrolls
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  if (!isOpen || !mounted) return null;
 
   const handleReset = () => {
     setUploadedImage(null);
@@ -174,7 +189,7 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
     router.push(`/camera?poseId=${newPose.id}`);
   };
 
-  return (
+  const modalContent = (
     <div
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -182,24 +197,23 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px] animate-fadeIn"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm"
+      style={{ margin: 0, top: 0, left: 0, right: 0, bottom: 0 }}
     >
       <div
         className={`relative w-full ${
-          uploadedImage ? 'max-w-lg' : 'max-w-md'
-        } max-h-[88vh] flex flex-col bg-white dark:bg-[#151515] border border-light-grey dark:border-brand-800 rounded-2xl shadow-2xl overflow-hidden transition-all duration-300`}
+          uploadedImage ? 'max-w-md sm:max-w-lg' : 'max-w-md'
+        } max-h-[82vh] flex flex-col bg-white dark:bg-[#151515] border border-light-grey dark:border-brand-800 rounded-2xl shadow-2xl overflow-hidden`}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-3.5 px-5 border-b border-light-grey/80 dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/40">
+        {/* Header - Always Fixed at top of popup */}
+        <div className="flex items-center justify-between p-3.5 px-5 border-b border-light-grey/80 dark:border-brand-800 bg-soft-white/80 dark:bg-brand-900/60 flex-shrink-0">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-obsidian text-white dark:bg-pure-white dark:text-obsidian shadow-sm">
               <Sparkles className="w-3.5 h-3.5" />
             </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-semibold text-obsidian dark:text-pure-white">
-                Attach Custom Pose
-              </h3>
-            </div>
+            <h3 className="text-xs sm:text-sm font-semibold text-obsidian dark:text-pure-white">
+              Attach Custom Pose
+            </h3>
           </div>
 
           <button
@@ -214,8 +228,8 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
           </button>
         </div>
 
-        {/* Content Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs text-dark-grey dark:text-brand-300">
+        {/* Scrollable Content Body - Guaranteed never to push the footer away */}
+        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs text-dark-grey dark:text-brand-300 flex-1 min-h-0">
           {/* STATE 1: Choose photo (Zero scroll needed, compact & instant) */}
           {!uploadedImage ? (
             <div className="relative border-2 border-dashed border-light-grey dark:border-brand-800 hover:border-obsidian dark:hover:border-pure-white rounded-xl p-6 text-center transition-all bg-soft-white/40 dark:bg-brand-900/10 cursor-pointer group">
@@ -240,9 +254,9 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
             </div>
           ) : (
             /* STATE 2: Image Preview & AI Breakdown */
-            <div className="space-y-4">
-              <div className="flex items-start gap-3.5 p-3 rounded-xl bg-soft-white dark:bg-brand-900/30 border border-light-grey/80 dark:border-brand-800/80">
-                <div className="relative w-20 h-24 sm:w-24 sm:h-32 rounded-lg overflow-hidden border border-light-grey dark:border-brand-800 flex-shrink-0 bg-black">
+            <div className="space-y-3.5">
+              <div className="flex items-start gap-3 p-3 rounded-xl bg-soft-white dark:bg-brand-900/30 border border-light-grey/80 dark:border-brand-800/80">
+                <div className="relative w-18 h-22 sm:w-20 sm:h-26 rounded-lg overflow-hidden border border-light-grey dark:border-brand-800 flex-shrink-0 bg-black">
                   <Image
                     src={uploadedImage}
                     alt="Attached pose reference"
@@ -252,8 +266,8 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
                   />
                 </div>
 
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex items-center gap-2">
+                <div className="flex-1 min-w-0 space-y-1">
+                  <div className="flex items-center gap-1.5">
                     <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
                       Local
                     </span>
@@ -277,7 +291,7 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
                     {bodyPositioning || 'Reverse-engineering body alignment and camera framing...'}
                   </p>
 
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="flex items-center gap-2 pt-0.5">
                     <label className="text-[10px] text-medium-grey hover:text-obsidian dark:hover:text-pure-white cursor-pointer underline">
                       Change Photo
                       <input
@@ -336,7 +350,7 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
               </div>
 
               {/* Step-by-Step Instructions Preview */}
-              <div className="space-y-1.5 pt-1">
+              <div className="space-y-1.5 pt-0.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-mono uppercase text-medium-grey">
                     AI Guidance Breakdown
@@ -389,8 +403,8 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
           )}
         </div>
 
-        {/* Modal Footer (Sticky, always in view) */}
-        <div className="p-3 px-5 border-t border-light-grey/80 dark:border-brand-800 bg-soft-white/60 dark:bg-brand-900/50 flex items-center justify-between gap-2 flex-shrink-0">
+        {/* Modal Footer - PERMANENTLY FIXED & VISIBLE AT BOTTOM */}
+        <div className="p-3 px-5 border-t border-light-grey/80 dark:border-brand-800 bg-soft-white/90 dark:bg-brand-900/90 flex items-center justify-between gap-2 flex-shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -429,4 +443,6 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };
