@@ -69,6 +69,7 @@ export interface Pose {
   isCustom?: boolean;
   createdAt?: number;
   source?: 'preset' | 'user';
+  apiError?: string;
 }
 
 export interface PoseCollection {

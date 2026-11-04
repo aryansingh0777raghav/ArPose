@@ -65,6 +65,7 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
   const [compositionTips, setCompositionTips] = useState('');
 
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
+  const [apiErrorMessage, setApiErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -88,28 +89,68 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
     setUploadedImage(null);
     setHasAnalyzed(false);
     setIsAnalyzing(false);
+    setApiErrorMessage(null);
     setTitle('');
   };
 
-  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const compressImageFile = (file: File): Promise<string> => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new window.Image();
+        img.onload = () => {
+          const maxDim = 800;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(e.target?.result as string);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => resolve(e.target?.result as string);
+        img.src = e.target?.result as string;
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const result = event.target?.result as string;
-        setUploadedImage(result);
-        setHasAnalyzed(false);
-        runAIAnalysis(result);
-      };
-      reader.readAsDataURL(file);
+      setIsAnalyzing(true);
+      setApiErrorMessage(null);
+      const compressed = await compressImageFile(file);
+      setUploadedImage(compressed);
+      setHasAnalyzed(false);
+      runAIAnalysis(compressed);
     }
   };
 
   const runAIAnalysis = async (imgData: string) => {
     setIsAnalyzing(true);
+    setApiErrorMessage(null);
     const config = getAIConfig();
     try {
       const result = await analyzeUploadedPoseImage(imgData, config);
+
+      if (result.apiError) {
+        setApiErrorMessage(result.apiError);
+      }
 
       setTitle(result.title || 'My Reference Pose');
       if (result.gender) setGender(result.gender);
@@ -136,8 +177,9 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
       }
 
       setHasAnalyzed(true);
-    } catch (err) {
-      console.error(err);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Analysis failed';
+      setApiErrorMessage(msg);
     } finally {
       setIsAnalyzing(false);
     }
@@ -262,13 +304,11 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
             /* STATE 2: Image Preview & AI Breakdown */
             <div className="space-y-3.5">
               <div className="flex items-start gap-3 p-3 rounded-xl bg-soft-white dark:bg-brand-900/30 border border-light-grey/80 dark:border-brand-800/80">
-                <div className="relative w-18 h-22 sm:w-20 sm:h-26 rounded-lg overflow-hidden border border-light-grey dark:border-brand-800 flex-shrink-0 bg-black">
-                  <Image
+                <div className="relative w-24 h-32 rounded-xl overflow-hidden border border-light-grey dark:border-brand-800 flex-shrink-0 bg-neutral-900 shadow-sm">
+                  <img
                     src={uploadedImage}
                     alt="Attached pose reference"
-                    fill
-                    unoptimized
-                    className="object-contain filter grayscale"
+                    className="w-full h-full object-cover filter grayscale contrast-125"
                   />
                 </div>
 
@@ -302,6 +342,12 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
                       </span>
                     )}
                   </div>
+
+                  {apiErrorMessage && (
+                    <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-600 dark:text-amber-400 leading-snug">
+                      ⚠️ {apiErrorMessage}
+                    </div>
+                  )}
 
                   {/* Inline Vision Key Input Drawer */}
                   {showKeyInput && (
