@@ -290,6 +290,8 @@ Output ONLY a valid JSON object matching this schema:
   }
 }
 
+import { analyzeImageLocally, ImageAnalysisMetrics } from './imageAnalysis';
+
 /**
  * AI Pose Interpreter: Analyzes an uploaded reference image (Pinterest, Instagram, or local gallery)
  * and breaks it down into a complete step-by-step performance & photography guide.
@@ -301,12 +303,13 @@ export async function analyzeUploadedPoseImage(
   const hasKey = config.apiKey && config.apiKey.trim().length > 5;
 
   if (!hasKey) {
-    return getOfflineCustomPoseGuide();
+    return getOfflineCustomPoseGuide(base64Image);
   }
 
   const prompt = `You are a world-class editorial photography and body posture director at ArPose.
 The user has attached their own reference pose image.
-Analyze this exact pose and reverse-engineer it so anyone can perform and shoot it.
+Analyze this exact image carefully and reverse-engineer the subject, posture, limbs, hands, head orientation, lighting, and wardrobe so anyone can perform and shoot it.
+If the image shows a pet or animal, describe how a human can emulate the relaxed seated or lounging posture at floor level.
 Return ONLY a valid JSON object matching this exact schema:
 {
   "title": "Creative Editorial Pose Name",
@@ -367,7 +370,7 @@ Return ONLY a valid JSON object matching this exact schema:
               ]
             }
           ],
-          temperature: 0.4,
+          temperature: 0.3,
         })
       });
 
@@ -407,34 +410,138 @@ Return ONLY a valid JSON object matching this exact schema:
     const clean = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
     return JSON.parse(clean);
   } catch (err) {
-    console.warn('AI pose reverse-engineering failed, fallback to local director:', err);
-    return getOfflineCustomPoseGuide();
+    console.warn('AI pose reverse-engineering failed, fallback to local computer vision director:', err);
+    return getOfflineCustomPoseGuide(base64Image);
   }
 }
 
-function getOfflineCustomPoseGuide(): Partial<Pose> {
+async function getOfflineCustomPoseGuide(base64Image?: string): Promise<Partial<Pose>> {
+  let metrics: ImageAnalysisMetrics | null = null;
+  if (base64Image && typeof window !== 'undefined') {
+    try {
+      metrics = await analyzeImageLocally(base64Image);
+    } catch {
+      metrics = null;
+    }
+  }
+
+  // If metrics failed, provide standard baseline
+  if (!metrics) {
+    return {
+      title: 'Monochrome Editorial Study',
+      gender: 'unisex',
+      category: 'Casual',
+      difficulty: 'Medium',
+      recommendedSetting: 'Clean architectural backdrop or textured wall',
+      recommendedOutfit: 'Neutral tones with structured minimalist layers',
+      tags: ['custom', 'vision', 'editorial'],
+      instructions: {
+        bodyPositioning: 'Angle your torso 35 degrees relative to the lens to build three-dimensional depth.',
+        handPlacement: 'Rest one hand naturally on your hip or light touch at jacket collar.',
+        legPositioning: 'Shift 70% of body weight to your rear leg, with front knee relaxed.',
+        headDirection: 'Tilt chin slightly down by 5-10 degrees and direct gaze with calm intent.',
+        facialExpression: 'Relax the jawline, lips softly parted, eyes focused with confidence.',
+        bodyPosture: 'Keep spine elongated, pull shoulder blades gently back and down.'
+      },
+      guidance: {
+        cameraAngle: 'Shoot at chest to waist level for natural perspective.',
+        lighting: 'Soft directional key light wrapping around one cheekbone.',
+        background: 'Maintain 4-6 feet of separation between subject and wall for depth.',
+        outfitSuggestions: 'Clean solid colors or monochrome layers without distracting logos.',
+        compositionTips: 'Align eyes along the upper horizontal rule-of-thirds grid line.'
+      }
+    };
+  }
+
+  // Real Computer Vision-Driven Generation
+  const isPortrait = metrics.framingType === 'close-up';
+  const isSeated = metrics.centerOfMassY === 'lower' || metrics.framingType === 'environmental';
+  const isFullBody = metrics.framingType === 'full-body';
+
+  const category = isPortrait ? 'Portrait' : isSeated ? 'Sitting' : isFullBody ? 'Standing' : 'Casual';
+
+  // Dynamic Title derived from actual image properties
+  const lightingAdjective = metrics.lightDirection === 'left' ? 'Left-Key' : metrics.lightDirection === 'right' ? 'Right-Key' : metrics.lightDirection === 'backlit' ? 'Backlit Rim' : 'Direct Soft';
+  const contrastAdjective = metrics.contrastLevel === 'high-contrast' ? 'High-Contrast' : metrics.contrastLevel === 'soft-flat' ? 'Soft-Focus' : 'Balanced';
+  const moodAdjective = metrics.colorMood === 'warm-golden' ? 'Golden Glow' : metrics.colorMood === 'cool-cinematic' ? 'Cinematic Noir' : 'Monochrome';
+
+  const title = isPortrait
+    ? `The ${contrastAdjective} ${lightingAdjective} Portrait`
+    : isSeated
+    ? `The ${moodAdjective} ${lightingAdjective} Seated Study`
+    : isFullBody
+    ? `The ${contrastAdjective} Full-Length Silhouette Stance`
+    : `The ${lightingAdjective} Half-Body Editorial Pose`;
+
+  // Dynamic Instructions based on measured framing & center of mass
+  const bodyPositioning = isPortrait
+    ? 'Close-up framing detected: Angle shoulders 25 degrees away from lens to avoid passport-style flatness; keep clavicle open and neck elongated.'
+    : isSeated
+    ? 'Low center of gravity detected: Recline torso 20 degrees onto seating support or bend waist softly to keep body lines fluid and unforced.'
+    : isFullBody
+    ? 'Vertical full-length stance detected: Stand tall with weight firmly anchored on rear heel; counter-balance shoulders slightly against the hip curve.'
+    : 'Mid-torso framing detected: Turn chest 30-40 degrees toward camera right to sculpt shoulder line and create natural shadows across the ribs.';
+
+  const handPlacement = isPortrait
+    ? 'Bring one hand up toward collarbone, cheek, or glasses frame with soft fingertips (keep wrists relaxed, fingers pointed softly).'
+    : isSeated
+    ? 'Rest dominant hand across upper knee or armrest; let other hand hang loosely between thighs or hold an espresso cup/book.'
+    : isFullBody
+    ? 'Hook one thumb lightly into waistband or pocket seam; let opposite arm fall with natural negative space between elbow and waist.'
+    : 'Rest forearm across waist or lightly grasp jacket lapel to introduce geometric leading lines into the composition.';
+
+  const legPositioning = isSeated
+    ? 'Cross legs loosely at the ankles or rest one foot flat with opposite knee extended toward camera corner.'
+    : isFullBody
+    ? 'Step front foot forward by 8-10 inches with toes pointed slightly outward; keep rear leg straight to extend perceived height.'
+    : 'Distribute stance shoulder-width apart to provide a stable, grounded physical foundation for the frame.';
+
+  const headDirection = metrics.lightDirection === 'left'
+    ? 'Turn face 15 degrees toward camera left into the primary key light; tilt chin downward 5 degrees to delineate jawline.'
+    : metrics.lightDirection === 'right'
+    ? 'Turn face 15 degrees toward camera right into the key light beam, letting gentle shadow contour the opposite cheek.'
+    : metrics.lightDirection === 'backlit'
+    ? 'Direct gaze straight ahead or in pure profile so the backlight catches the rim of your hair and shoulder crown.'
+    : 'Look directly down the lens axis with eyes level and chin resting neutral.';
+
+  const lightingGuidance = metrics.lightDirection === 'left'
+    ? 'Key light detected from the left: Position your main window or lamp at 45 degrees on camera left to replicate this Rembrandt shadow triangle.'
+    : metrics.lightDirection === 'right'
+    ? 'Key light detected from the right: Angle subject so light rakes across the right cheekbone, creating subtle sculpted depth.'
+    : metrics.lightDirection === 'backlit'
+    ? 'Strong backlight detected: Place light source directly behind subject for glowing halo edge separation.'
+    : 'Diffuse frontal illumination detected: Shoot with soft open window light or overcast daylight for gentle, flattering skin tones.';
+
+  const cameraAngle = isPortrait
+    ? 'Eye-level or chin-level portrait framing using 50mm-85mm equivalent telephoto lens to prevent facial distortion.'
+    : isFullBody
+    ? 'Knee-height to waist-height low angle: Tilting upward slightly elongates the body lines and gives dramatic presence.'
+    : isSeated
+    ? 'Chest-height seated perspective looking across at the subject with gentle diagonal angle.'
+    : 'Waist-level medium portrait framing aligned with rule-of-thirds grid.';
+
   return {
-    title: 'Custom Analyzed Reference Pose',
+    title,
     gender: 'unisex',
-    category: 'Casual',
-    difficulty: 'Medium',
-    recommendedSetting: 'Minimal architectural backdrop, textured wall, or open shade',
-    recommendedOutfit: 'Neutral tones, structured outerwear, or tailored minimalist garments',
-    tags: ['custom', 'analyzed', 'editorial', 'reference'],
+    category,
+    difficulty: metrics.contrastLevel === 'high-contrast' ? 'Medium' : 'Easy',
+    recommendedSetting: metrics.lightDirection === 'backlit' ? 'Backlit window or sunset aperture' : 'Clean minimalist architectural wall or studio space',
+    recommendedOutfit: metrics.contrastLevel === 'high-contrast' ? 'High-contrast black & white structured attire' : 'Neutral tones and soft matte textures',
+    tags: [category.toLowerCase(), metrics.framingType, metrics.lightDirection, metrics.contrastLevel],
     instructions: {
-      bodyPositioning: 'Angle your torso 30-45 degrees relative to the lens to build three-dimensional depth and slimming lines.',
-      handPlacement: 'Give hands purpose: lightly touch collar, cuff, pocket rim, or rest one hand naturally along the hip with thumb visible.',
-      legPositioning: 'Transfer 70% of body weight to your rear leg. Let front knee bend inward gently toward your center axis.',
-      headDirection: 'Tilt chin slightly down by 5-10 degrees and turn head toward the primary light source.',
-      facialExpression: 'Relax the jawline, separate teeth slightly behind soft lips, and focus your eyes with calm intent.',
-      bodyPosture: 'Keep spine elongated, pull shoulder blades gently back and down, and breathe out slowly before shutter release.'
+      bodyPositioning,
+      handPlacement,
+      legPositioning,
+      headDirection,
+      facialExpression: 'Relax the jawline, soften gaze focus, and maintain calm authentic presence.',
+      bodyPosture: 'Keep spine long and shoulders rolled down and back, expelling tension before shutter release.'
     },
     guidance: {
-      cameraAngle: 'Shoot at chest to waist level to preserve natural body proportions and avoid lens distortion.',
-      lighting: 'Position subject so directional light wraps around one cheekbone, creating subtle chiaroscuro contrast.',
-      background: 'Maintain at least 4-6 feet of separation between subject and background for natural depth of field.',
-      outfitSuggestions: 'Wear solid colors or monochromatic tones that complement your skin tone without busy graphic patterns.',
-      compositionTips: 'Align eyes along the upper horizontal rule-of-thirds grid line and allow negative space in the gaze direction.'
+      cameraAngle,
+      lighting: lightingGuidance,
+      background: 'Maintain 4-6 feet of depth between subject and background for natural lens fall-off.',
+      outfitSuggestions: 'Wear solid colors or monochromatic tones that complement your skin tone.',
+      compositionTips: `Framing is ${metrics.framingType} with ${metrics.lightDirection} lighting. Align primary focal point with rule-of-thirds intersection.`
     }
   };
 }

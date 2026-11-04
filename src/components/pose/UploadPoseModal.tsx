@@ -14,7 +14,8 @@ import {
   ImagePlus
 } from 'lucide-react';
 import { Pose, PoseCategory, DifficultyLevel } from '@/types/pose';
-import { getAIConfig, saveCustomUserPose } from '@/utils/storage';
+import { AIConfig } from '@/types/ai';
+import { getAIConfig, saveAIConfig, saveCustomUserPose } from '@/utils/storage';
 import { analyzeUploadedPoseImage } from '@/utils/aiService';
 
 interface UploadPoseModalProps {
@@ -30,6 +31,11 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
 }) => {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
+
+  const [aiConfig, setAiConfig] = useState<AIConfig>(() => getAIConfig());
+  const [showKeyInput, setShowKeyInput] = useState(false);
+  const [apiKeyInput, setApiKeyInput] = useState('');
+  const [keyProvider, setKeyProvider] = useState<'groq' | 'gemini' | 'openai'>('groq');
 
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -266,18 +272,89 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
                   />
                 </div>
 
-                <div className="flex-1 min-w-0 space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
-                      Local
-                    </span>
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {aiConfig.apiKey && aiConfig.apiKey.trim().length > 5 ? (
+                      <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold flex items-center gap-1">
+                        <Check className="w-2.5 h-2.5" />
+                        {aiConfig.provider.toUpperCase()} Vision AI
+                      </span>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-semibold">
+                          ⚡ Pixel Vision Engine
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowKeyInput(!showKeyInput)}
+                          className="text-[10px] text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-0.5 font-medium"
+                        >
+                          <Sparkles className="w-2.5 h-2.5" />
+                          <span>{showKeyInput ? 'Hide Key Setup' : 'Use Free Groq/Gemini LLM'}</span>
+                        </button>
+                      </div>
+                    )}
+
                     {isAnalyzing && (
                       <span className="text-[10px] font-mono text-medium-grey animate-pulse flex items-center gap-1">
                         <Sparkles className="w-3 h-3 text-amber-500" />
-                        AI Analyzing...
+                        Analyzing Pixels...
                       </span>
                     )}
                   </div>
+
+                  {/* Inline Vision Key Input Drawer */}
+                  {showKeyInput && (
+                    <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 space-y-2 animate-fadeIn">
+                      <div className="flex items-center justify-between text-[10px] text-medium-grey">
+                        <span className="font-semibold text-obsidian dark:text-pure-white">
+                          Connect Vision AI Model
+                        </span>
+                        <select
+                          value={keyProvider}
+                          onChange={(e) => setKeyProvider(e.target.value as any)}
+                          className="text-[10px] p-1 rounded border border-light-grey dark:border-brand-800 bg-white dark:bg-[#1a1a1a] text-obsidian dark:text-pure-white"
+                        >
+                          <option value="groq">Groq (Free Llama 3.2 Vision)</option>
+                          <option value="gemini">Google Gemini (Free 1.5 Flash)</option>
+                          <option value="openai">OpenAI (GPT-4o)</option>
+                        </select>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="password"
+                          value={apiKeyInput}
+                          onChange={(e) => setApiKeyInput(e.target.value)}
+                          placeholder={keyProvider === 'groq' ? 'gsk_...' : 'Paste API Key...'}
+                          className="flex-1 p-1.5 text-xs rounded border border-light-grey dark:border-brand-800 bg-white dark:bg-[#111] text-obsidian dark:text-pure-white font-mono"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!apiKeyInput.trim()) return;
+                            const newCfg: AIConfig = {
+                              provider: keyProvider,
+                              apiKey: apiKeyInput.trim(),
+                              model: keyProvider === 'groq' ? 'llama-3.2-11b-vision-preview' : 'gemini-1.5-flash',
+                              temperature: 0.3
+                            };
+                            saveAIConfig(newCfg);
+                            setAiConfig(newCfg);
+                            setShowKeyInput(false);
+                            if (uploadedImage) {
+                              runAIAnalysis(uploadedImage);
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded bg-obsidian text-white dark:bg-pure-white dark:text-obsidian text-[11px] font-semibold flex-shrink-0"
+                        >
+                          Save & Analyze
+                        </button>
+                      </div>
+                      <p className="text-[9px] text-medium-grey">
+                        Saved locally in your browser only. Never transmitted to any third-party servers.
+                      </p>
+                    </div>
+                  )}
 
                   <input
                     type="text"
