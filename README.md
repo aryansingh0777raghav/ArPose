@@ -25,26 +25,24 @@
 - **Step-by-Step Instructions:** Body positioning, hand placement, leg stance, head direction, facial expression, and spine posture.
 - **Photography Guidance:** Camera angle & height, monochrome lighting direction, background depth, wardrobe recommendations, and composition grid rules.
 
-### 🎥 Camera Guide Viewfinder
+### Camera Guide Viewfinder
 - Real WebRTC camera stream via `navigator.mediaDevices.getUserMedia`.
-- Front / Back camera switching.
-- Shutter countdown timer (0s, 3s, 5s, 10s) with zero-latency synthesized audio beeps via Web Audio API.
-- Grid overlays: **Rule of Thirds**, **Golden Ratio**, **Center Crosshair**, or **None**.
-- **Translucent Reference Pose Ghost Overlay:** Align your body in real-time with any selected pose, complete with an opacity slider and horizontal mirror flip.
-- High-contrast monochrome capture filter.
-- Shutter flash animation and device haptic vibration feedback.
-- Photo preview modal with Retake, Download, Share, and "Get AI Pose Critique" shortcuts.
+- Front / Back camera switching and torch control where supported.
+- Shutter countdown timer (`0s`, `3s`, `5s`, `10s`) with Web Audio API audio cues and haptic feedback.
+- Grid overlays: **Rule of Thirds**, **Golden Ratio**, **Center Crosshair**, or **None**, plus gyroscope horizon tilt indicator.
+- Aspect ratio crop modes (`Full`, `3:4`, `9:16`, `1:1`) and live EV exposure trim (`0.75x–1.30x`).
+- **Translucent Reference Pose Ghost Overlay:** Align in real time with opacity, scale (`0.6x–1.4x`), horizontal mirror flip, high-contrast silhouette mode, and collapsible on-screen pose coaching cues.
+- Dual capture workflow (Color + high-contrast Monochrome B&W) with Retake, JPG Download, Native Share, **IndexedDB Studio Roll** storage, and **AI Pose Critique**.
 
-### 🧠 AI Photography Director (Optional BYOK)
-- **Providers:** Groq (Llama 3.3 70B, Llama 3.1 8B, Llama 3.2 11B Vision), OpenAI (GPT-4o Mini, GPT-4o), Google Gemini (Gemini 1.5 Flash, Gemini 2.0 Flash), or Custom OpenAI-compatible endpoints.
-- **Zero Telemetry:** API keys are stored in `localStorage` and never transmitted to any third-party server.
-- **Smart Offline Engine:** Works offline even with no key provided, using expert photography heuristics.
-- **Photo Vision Analysis:** Upload photographs for scoring, framing critique, lighting analysis, and body alignment feedback.
+### 🧠 AI Photography Director & Custom Pose Upload (Optional BYOK)
+- **Providers:** Groq (`Llama 4 Scout 17B Vision`, `Llama 4 Maverick 17B Vision`, `Qwen 3.8 27B Vision`, `Llama 3.3 70B`), OpenAI (`GPT-4o`, `GPT-4o Mini`), Google Gemini (`Gemini 3.8 Flash`, `Gemini 2.5 Flash`, `Gemini 2.0 Flash`), or Custom OpenAI-compatible endpoints via `/api/analyze-pose`.
+- **Attach Custom Pose (+ AI Reverse-Engineering):** Upload any reference photograph from your device; compresses client-side and analyzes posture, hands, camera height, and lighting (using your BYOK Vision LLM or real Canvas Pixel Vision offline).
+- **Zero Telemetry:** API keys stay in `localStorage` on your device with no third-party key database.
+- **Photo Vision Critique:** Upload or send captured Studio Roll photos for scoring, alignment evaluation, lighting diagnosis, and next-pose suggestions.
 
-### 📁 Collections & Favorites
-- Bookmark favorite poses with one tap.
-- Create, rename, and manage custom collections (e.g. "Instagram DP", "Black Outfit", "Travel Photos", "Traditional Looks").
-- Session viewing history.
+### 🔍 Global Command Search & Studio Portability
+- **`Ctrl+K` / `Cmd+K` Global Search:** Instant search across 51+ curated poses, user uploads, tips, and persisted recent searches.
+- **Collections, Studio Roll & JSON Backup:** Bookmark favorites, organize custom collections, store captures in IndexedDB Studio Roll, and export/import full local library backups (`.json`).
 
 ### 📖 Educational Guides
 - *The Geometry of Angles: Low, Eye, & High Perspectives*
