@@ -38,4 +38,5 @@ export interface PhotoAnalysisFeedback {
   framingAndAngle: string;
   lightingQuality: string;
   suggestedNextPose: string;
+  apiError?: string;
 }

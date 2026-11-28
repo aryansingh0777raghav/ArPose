@@ -7,6 +7,7 @@ const RECENT_POSES_KEY = 'arpose_recent';
 const USER_PREFS_KEY = 'arpose_preferences';
 const AI_CONFIG_KEY = 'arpose_ai_config';
 const USER_POSES_KEY = 'arpose_user_poses';
+const RECENT_SEARCHES_KEY = 'arpose_recent_searches';
 
 export interface UserPreferences {
   theme: 'light' | 'dark' | 'system';
@@ -229,7 +230,8 @@ export function getAIConfig(): AIConfig {
       return { provider: 'groq', apiKey: '', model: 'meta-llama/llama-4-scout-17b-16e-instruct' };
     }
     const parsed = JSON.parse(raw);
-    if (parsed.model === 'llama-3.2-11b-vision-preview' || !parsed.model) {
+    const deprecatedGroqModels = ['llama-3.2-11b-vision-preview', 'llama-3.2-90b-vision-preview'];
+    if (deprecatedGroqModels.includes(parsed.model) || !parsed.model) {
       parsed.model = 'meta-llama/llama-4-scout-17b-16e-instruct';
       localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(parsed));
     }
@@ -270,15 +272,25 @@ export function getCustomUserPoses(): Pose[] {
   }
 }
 
-export function saveCustomUserPose(pose: Pose): void {
-  if (typeof window === 'undefined') return;
+export function saveCustomUserPose(pose: Pose): boolean {
+  if (typeof window === 'undefined') return false;
   try {
     const current = getCustomUserPoses().filter(p => p.id !== pose.id);
     const updated = [pose, ...current];
     localStorage.setItem(USER_POSES_KEY, JSON.stringify(updated));
     window.dispatchEvent(new Event('arpose-custom-poses-changed'));
+    return true;
   } catch (err) {
-    console.warn('Failed to save user pose to localStorage:', err);
+    console.warn('localStorage quota pressure while saving custom pose, trimming oldest...', err);
+    try {
+      const current = getCustomUserPoses().filter(p => p.id !== pose.id).slice(0, 6);
+      const updated = [pose, ...current];
+      localStorage.setItem(USER_POSES_KEY, JSON.stringify(updated));
+      window.dispatchEvent(new Event('arpose-custom-poses-changed'));
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 
@@ -290,5 +302,99 @@ export function deleteCustomUserPose(poseId: string): void {
     window.dispatchEvent(new Event('arpose-custom-poses-changed'));
   } catch {
     // Ignore
+  }
+}
+
+// ---------------- RECENT SEARCHES ----------------
+export function getRecentSearches(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(RECENT_SEARCHES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addRecentSearch(query: string): void {
+  if (typeof window === 'undefined') return;
+  const clean = query.trim();
+  if (!clean || clean.length < 2) return;
+  try {
+    const existing = getRecentSearches().filter(q => q.toLowerCase() !== clean.toLowerCase());
+    const updated = [clean, ...existing].slice(0, 8);
+    localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event('arpose-searches-changed'));
+  } catch {
+    // Ignore
+  }
+}
+
+export function clearRecentSearches(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(RECENT_SEARCHES_KEY);
+    window.dispatchEvent(new Event('arpose-searches-changed'));
+  } catch {
+    // Ignore
+  }
+}
+
+// ---------------- PORTABLE BACKUP (EXPORT / IMPORT) ----------------
+export interface ArPoseBackupPayload {
+  version: number;
+  exportedAt: string;
+  favorites: string[];
+  collections: PoseCollection[];
+  recentPoses: string[];
+  preferences: UserPreferences;
+  customPoses: Pose[];
+}
+
+export function exportUserBackup(): string {
+  const payload: ArPoseBackupPayload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    favorites: getSavedFavorites(),
+    collections: getSavedCollections(),
+    recentPoses: getRecentPoses(),
+    preferences: getUserPreferences(),
+    customPoses: getCustomUserPoses(),
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+export function importUserBackup(jsonText: string): { success: boolean; message: string } {
+  if (typeof window === 'undefined') {
+    return { success: false, message: 'Cannot import outside browser context.' };
+  }
+  try {
+    const parsed = JSON.parse(jsonText) as Partial<ArPoseBackupPayload>;
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error('Invalid JSON structure');
+    }
+
+    if (Array.isArray(parsed.favorites)) {
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(parsed.favorites));
+      window.dispatchEvent(new Event('arpose-favorites-changed'));
+    }
+    if (Array.isArray(parsed.collections)) {
+      saveCollections(parsed.collections);
+    }
+    if (Array.isArray(parsed.recentPoses)) {
+      localStorage.setItem(RECENT_POSES_KEY, JSON.stringify(parsed.recentPoses));
+    }
+    if (parsed.preferences) {
+      saveUserPreferences(parsed.preferences);
+    }
+    if (Array.isArray(parsed.customPoses)) {
+      localStorage.setItem(USER_POSES_KEY, JSON.stringify(parsed.customPoses));
+      window.dispatchEvent(new Event('arpose-custom-poses-changed'));
+    }
+
+    return { success: true, message: 'Backup restored seamlessly.' };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Invalid backup file.';
+    return { success: false, message: msg };
   }
 }

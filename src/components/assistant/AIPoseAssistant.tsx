@@ -19,6 +19,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { AIConfig, AIPoseSuggestionResponse, PhotoAnalysisFeedback } from '@/types/ai';
 import { getAIConfig } from '@/utils/storage';
 import { generatePoseSuggestions, analyzePhoto } from '@/utils/aiService';
+import { compressImageFile } from '@/utils/imageAnalysis';
 import { AISettingsModal } from './AISettingsModal';
 
 export const AIPoseAssistant: React.FC = () => {
@@ -91,16 +92,14 @@ export const AIPoseAssistant: React.FC = () => {
     }
   };
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const result = event.target?.result as string;
-        setAnalysisImage(result);
+      const compressed = await compressImageFile(file);
+      if (compressed) {
+        setAnalysisImage(compressed);
         setAnalysisFeedback(null);
-      };
-      reader.readAsDataURL(file);
+      }
     }
   };
 
@@ -492,6 +491,11 @@ export const AIPoseAssistant: React.FC = () => {
           {/* Feedback Output */}
           {analysisFeedback && (
             <div className="p-6 rounded-2xl border border-light-grey dark:border-brand-800 bg-white dark:bg-[#151515] space-y-5 animate-fadeIn shadow-sm">
+              {analysisFeedback.apiError && (
+                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-600 dark:text-amber-400">
+                  ⚠️ Vision API returned an error ({analysisFeedback.apiError}). Showing local pixel-vision critique instead.
+                </div>
+              )}
               <div className="flex items-center justify-between border-b border-light-grey/80 dark:border-brand-800 pb-4">
                 <div>
                   <span className="text-[11px] font-mono text-medium-grey uppercase tracking-wider">

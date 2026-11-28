@@ -1,24 +1,24 @@
 import { AIConfig, AIPoseSuggestionRequest, AIPoseSuggestionResponse, PhotoAnalysisFeedback } from '@/types/ai';
 import { Pose } from '@/types/pose';
+import { analyzeImageLocally, ImageAnalysisMetrics } from './imageAnalysis';
 
 export const PROVIDER_MODELS: Record<string, { label: string; value: string; vision: boolean }[]> = {
   groq: [
-    { label: 'Llama 4 Scout 17B (Official Vision)', value: 'meta-llama/llama-4-scout-17b-16e-instruct', vision: true },
+    { label: 'Llama 4 Scout 17B (Fast Vision)', value: 'meta-llama/llama-4-scout-17b-16e-instruct', vision: true },
+    { label: 'Llama 4 Maverick 17B (Deep Vision)', value: 'meta-llama/llama-4-maverick-17b-128e-instruct', vision: true },
     { label: 'Qwen 3.8 27B (Multimodal Vision)', value: 'qwen/qwen3.8-27b', vision: true },
-    { label: 'Llama 3.2 90B Vision (Deep Vision)', value: 'llama-3.2-90b-vision-preview', vision: true },
-    { label: 'Llama 3.3 70B Versatile (Fast & Smart)', value: 'llama-3.3-70b-versatile', vision: false },
-    { label: 'Llama 3.1 8B Instant (Ultra-Fast)', value: 'llama-3.1-8b-instant', vision: false },
-    { label: 'Mixtral 8x7B 32k', value: 'mixtral-8x7b-32768', vision: false },
+    { label: 'Llama 3.3 70B Versatile (Text Director)', value: 'llama-3.3-70b-versatile', vision: false },
+    { label: 'Llama 3.1 8B Instant (Ultra-Fast Text)', value: 'llama-3.1-8b-instant', vision: false },
   ],
   openai: [
     { label: 'GPT-4o Mini (Fast & Vision)', value: 'gpt-4o-mini', vision: true },
     { label: 'GPT-4o (Flagship Multimodal)', value: 'gpt-4o', vision: true },
-    { label: 'GPT-3.5 Turbo (Legacy Text)', value: 'gpt-3.5-turbo', vision: false },
   ],
   gemini: [
-    { label: 'Gemini 1.5 Flash (Fast Multimodal)', value: 'gemini-1.5-flash', vision: true },
-    { label: 'Gemini 2.0 Flash (Experimental)', value: 'gemini-2.0-flash', vision: true },
-    { label: 'Gemini 1.5 Pro (Deep Reasoning)', value: 'gemini-1.5-pro', vision: true },
+    { label: 'Gemini 3.8 Flash (Fast Multimodal)', value: 'gemini-3.8-flash', vision: true },
+    { label: 'Gemini 2.5 Flash (Balanced Multimodal)', value: 'gemini-2.5-flash', vision: true },
+    { label: 'Gemini 2.0 Flash (Vision Ready)', value: 'gemini-2.0-flash', vision: true },
+    { label: 'Gemini 1.5 Flash (Compatibility)', value: 'gemini-1.5-flash', vision: true },
   ],
   custom: [
     { label: 'Default / Custom Model', value: 'default', vision: true },
@@ -185,6 +185,34 @@ Please respond ONLY with a valid JSON array of 2 pose suggestions. Each object m
   }
 }
 
+async function callVisionProxy(
+  base64Image: string,
+  config: AIConfig,
+  mode: 'reverse-pose' | 'critique'
+): Promise<{ pose?: Partial<Pose>; feedback?: PhotoAnalysisFeedback; error?: string }> {
+  try {
+    const res = await fetch('/api/analyze-pose', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        image: base64Image,
+        provider: config.provider,
+        apiKey: config.apiKey,
+        model: config.model,
+        customEndpoint: config.customEndpoint,
+        mode,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      return { error: data.error || `Vision API Error: HTTP ${res.status}` };
+    }
+    return { pose: data.pose, feedback: data.feedback };
+  } catch (err: unknown) {
+    return { error: err instanceof Error ? err.message : 'Network failure calling Vision API' };
+  }
+}
+
 /**
  * Analyze an uploaded user photo for photography composition, pose, and lighting.
  */
@@ -194,105 +222,17 @@ export async function analyzePhoto(
 ): Promise<PhotoAnalysisFeedback> {
   const hasKey = config.apiKey && config.apiKey.trim().length > 5;
 
-  if (!hasKey) {
-    return getOfflinePhotoFeedback();
-  }
-
-  // Vision prompt
-  const systemPrompt = `You are a world-class editorial photography and pose critique director.
-Analyze the user's photograph strictly in terms of posture, body language, camera angle, and lighting.
-Output ONLY a valid JSON object matching this schema:
-{
-  "score": 88,
-  "overallImpression": "1-2 sentence overall summary",
-  "strengths": ["Strength 1", "Strength 2", "Strength 3"],
-  "improvements": ["Improvement 1", "Improvement 2"],
-  "bodyAlignment": "Specific feedback on spine, shoulders, hips, and limbs",
-  "framingAndAngle": "Specific feedback on camera height and framing margins",
-  "lightingQuality": "Specific feedback on shadows, contrast, and highlights",
-  "suggestedNextPose": "Name of an ideal alternative pose to try next"
-}`;
-
-  try {
-    let rawText = '';
-    const cleanBase64 = base64Image.includes(',') ? base64Image.split(',')[1] : base64Image;
-
-    if (config.provider === 'openai' || config.provider === 'groq' || config.provider === 'custom') {
-      const url = config.provider === 'groq'
-        ? 'https://api.groq.com/openai/v1/chat/completions'
-        : config.provider === 'openai'
-        ? 'https://api.openai.com/v1/chat/completions'
-        : (config.customEndpoint || 'https://api.openai.com/v1/chat/completions');
-
-      const model = config.model || (config.provider === 'groq' ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'gpt-4o-mini');
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.apiKey.trim()}`
-        },
-        body: JSON.stringify({
-          model,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            {
-              role: 'user',
-              content: [
-                { type: 'text', text: 'Analyze this photograph pose and provide photography guidance.' },
-                {
-                  type: 'image_url',
-                  image_url: { url: `data:image/jpeg;base64,${cleanBase64}` }
-                }
-              ]
-            }
-          ],
-          temperature: 0.5,
-        })
-      });
-
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      rawText = data.choices?.[0]?.message?.content || '';
-    } else if (config.provider === 'gemini') {
-      const model = config.model || 'gemini-1.5-flash';
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${config.apiKey.trim()}`;
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: systemPrompt },
-                {
-                  inlineData: {
-                    mimeType: 'image/jpeg',
-                    data: cleanBase64
-                  }
-                }
-              ]
-            }
-          ],
-          generationConfig: { responseMimeType: 'application/json' }
-        })
-      });
-
-      if (!res.ok) throw new Error(`Gemini vision HTTP ${res.status}`);
-      const data = await res.json();
-      rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  if (hasKey) {
+    const res = await callVisionProxy(base64Image, config, 'critique');
+    if (res.feedback) {
+      return res.feedback;
     }
-
-    const clean = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-    return JSON.parse(clean);
-  } catch (err) {
-    console.warn('Vision analysis failed, fallback to local critique:', err);
-    return getOfflinePhotoFeedback();
+    const fallback = await getOfflinePhotoFeedback(base64Image);
+    return { ...fallback, apiError: res.error };
   }
-}
 
-import { analyzeImageLocally, ImageAnalysisMetrics } from './imageAnalysis';
+  return getOfflinePhotoFeedback(base64Image);
+}
 
 /**
  * AI Pose Interpreter: Analyzes an uploaded reference image (Pinterest, Instagram, or local gallery)
@@ -305,41 +245,12 @@ export async function analyzeUploadedPoseImage(
   const hasKey = config.apiKey && config.apiKey.trim().length > 5;
 
   if (hasKey) {
-    try {
-      const res = await fetch('/api/analyze-pose', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          image: base64Image,
-          provider: config.provider,
-          apiKey: config.apiKey,
-          model: config.model,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok || data.error) {
-        const errorMsg = data.error || `Vision API Error: HTTP ${res.status}`;
-        console.warn('Vision API error from server:', errorMsg);
-        const fallback = await getOfflineCustomPoseGuide(base64Image);
-        return {
-          ...fallback,
-          apiError: errorMsg,
-        };
-      }
-
-      if (data.pose) {
-        return data.pose;
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Network failure calling Vision API';
-      console.warn('Client failed to call /api/analyze-pose:', msg);
-      const fallback = await getOfflineCustomPoseGuide(base64Image);
-      return {
-        ...fallback,
-        apiError: msg,
-      };
+    const res = await callVisionProxy(base64Image, config, 'reverse-pose');
+    if (res.pose) {
+      return res.pose;
     }
+    const fallback = await getOfflineCustomPoseGuide(base64Image);
+    return { ...fallback, apiError: res.error };
   }
 
   // Fallback to real client-side pixel Computer Vision analysis
@@ -557,22 +468,84 @@ function getOfflineDirectorSuggestions(req: AIPoseSuggestionRequest): AIPoseSugg
   ];
 }
 
-function getOfflinePhotoFeedback(): PhotoAnalysisFeedback {
+async function getOfflinePhotoFeedback(base64Image?: string): Promise<PhotoAnalysisFeedback> {
+  let metrics: ImageAnalysisMetrics | null = null;
+  if (base64Image && typeof window !== 'undefined') {
+    try {
+      metrics = await analyzeImageLocally(base64Image);
+    } catch {
+      metrics = null;
+    }
+  }
+
+  if (!metrics) {
+    return {
+      score: 86,
+      overallImpression: 'Clean monochrome frame with composed alignment. Connect a Groq or Gemini Vision key for pixel-deep limb critique.',
+      strengths: [
+        'Balanced frame ratio and intentional subject positioning.',
+        'Clean tonal balance compatible with monochrome editorial styling.'
+      ],
+      improvements: [
+        'Keep 10% breathing space above hairline for vertical composition.',
+        'Drop shoulder slightly toward the lens to elongate the neck.'
+      ],
+      bodyAlignment: 'Maintain an asymmetrical stance with weight shifted onto rear heel.',
+      framingAndAngle: 'Eye-to-chest height camera placement preserves natural human proportions.',
+      lightingQuality: 'Use 45-degree side window or open shade illumination for stronger jaw definition.',
+      suggestedNextPose: 'The Minimalist Wall Lean'
+    };
+  }
+
+  const baseScore =
+    78 +
+    (metrics.contrastLevel === 'high-contrast' ? 6 : metrics.contrastLevel === 'balanced' ? 4 : 1) +
+    (metrics.lightDirection !== 'frontal' ? 5 : 2) +
+    (metrics.framingType === 'close-up' || metrics.framingType === 'full-body' ? 3 : 2);
+  const score = Math.min(96, Math.max(72, baseScore));
+
+  const lightNote =
+    metrics.lightDirection === 'left'
+      ? 'Directional key light detected from the left, creating classic sculpted cheekbone depth.'
+      : metrics.lightDirection === 'right'
+      ? 'Strong key illumination from the right adds crisp editorial shadow fall-off on the opposite profile.'
+      : metrics.lightDirection === 'backlit'
+      ? 'Backlit contrast detected — dramatic rim outline around hair and shoulders with moody exposure.'
+      : 'Even frontal ambient illumination softens skin texture and lowers shadow harshness.';
+
   return {
-    score: 87,
-    overallImpression: 'Strong natural presence with good frame balance. The monochrome contrast brings out clean silhouette contours.',
+    score,
+    overallImpression: `${metrics.framingType.replace('-', ' ')} composition evaluated (${metrics.contrastLevel}, ${metrics.lightDirection} light). Solid editorial foundation with clear avenues to heighten depth.`,
     strengths: [
-      'Natural head tilt prevents the shot from feeling rigid or corporate.',
-      'Direction of gaze guides the viewer’s eye through the frame naturally.',
-      'Clean shoulder alignment creates good posture without artificial stiffness.'
+      `Effective ${metrics.framingType} crop keeps visual focus locked cleanly on the subject.`,
+      `${metrics.contrastLevel === 'high-contrast' ? 'Crisp monochrome tonal contrast' : 'Smooth mid-tone balance'} transfers naturally to editorial B&W.`,
+      metrics.lightDirection !== 'frontal'
+        ? `Natural ${metrics.lightDirection} lighting adds three-dimensional contour.`
+        : 'Uniform luminance eliminates unflattering harsh under-eye shadows.'
     ],
     improvements: [
-      'Create 10% more negative space in the direction of the gaze to give breathing room.',
-      'Slightly separate elbows from the torso to define waistline geometry.'
+      metrics.lightDirection === 'frontal'
+        ? 'Angle your shoulders 35° away from the light source to introduce sculpting cheekbones shadows.'
+        : 'Step 1 foot forward from the backdrop to strengthen background separation.',
+      metrics.averageLuminance < 70
+        ? 'Increase exposure compensation slightly or step closer to a window to brighten eye catchlights.'
+        : 'Keep hands purposefully anchored (pocket rim, jacket lapel, or subtle chin touch).'
     ],
-    bodyAlignment: 'Spine is well-extended. Ensure shoulders are rolled down and back to keep collarbones relaxed.',
-    framingAndAngle: 'Camera height is well-calibrated. Shifting 3 inches lower would accentuate leg proportions.',
-    lightingQuality: 'Good key light on the face. Increasing rim light from behind would provide higher separation from the background.',
-    suggestedNextPose: 'The Minimalist Wall Lean or The Cafe Sidewalk Glance'
+    bodyAlignment:
+      metrics.centerOfMassY === 'lower'
+        ? 'Seated/low center-of-gravity stance reads grounded. Extend spine an extra inch upward to preserve waist lines.'
+        : 'Upright stance balanced well across the vertical axis; relax jawline and breathe out right before shutter release.',
+    framingAndAngle: `Captured in ${metrics.framingType} ratio (${metrics.aspectRatio.toFixed(2)}). ${
+      metrics.framingType === 'close-up'
+        ? 'Switch to 2x telephoto portrait lens to minimize nose/forehead wide-angle distortion.'
+        : 'Keep horizon straight and align eyes near the upper horizontal rule-of-thirds line.'
+    }`,
+    lightingQuality: lightNote,
+    suggestedNextPose:
+      metrics.framingType === 'close-up'
+        ? 'The Venetian Blind Geometric Shadow Play'
+        : metrics.centerOfMassY === 'lower'
+        ? 'The Velvet Lounge Silhouette'
+        : 'The Stride in Motion'
   };
 }

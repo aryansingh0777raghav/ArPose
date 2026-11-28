@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Bookmark,
   FolderPlus,
@@ -14,7 +15,10 @@ import {
   Upload,
   ImagePlus,
   Check,
-  X
+  X,
+  Download,
+  Image as ImageIcon,
+  Heart
 } from 'lucide-react';
 import { POSES_DATA } from '@/data/poses';
 import { PoseCard } from '@/components/pose/PoseCard';
@@ -28,17 +32,27 @@ import {
   deleteCustomUserPose,
   createCustomCollection,
   renameCollection,
-  deleteCollection
+  deleteCollection,
+  togglePoseInCollection
 } from '@/utils/storage';
+import {
+  StudioPhoto,
+  getStudioPhotos,
+  deleteStudioPhoto,
+  toggleStudioPhotoFavorite
+} from '@/utils/galleryStorage';
 import { Pose, PoseCollection } from '@/types/pose';
 
 export default function SavedPage() {
-  const [activeTab, setActiveTab] = useState<'favorites' | 'collections' | 'custom' | 'recent'>('favorites');
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<'favorites' | 'studio' | 'collections' | 'custom' | 'recent'>('favorites');
 
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [collections, setCollections] = useState<PoseCollection[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [customPoses, setCustomPoses] = useState<Pose[]>([]);
+  const [studioPhotos, setStudioPhotos] = useState<StudioPhoto[]>([]);
+  const [studioFilterMode, setStudioFilterMode] = useState<'color' | 'bw'>('color');
 
   // Selected collection inside 'collections' tab
   const [activeCollectionId, setActiveCollectionId] = useState<string | null>(null);
@@ -54,15 +68,17 @@ export default function SavedPage() {
   // Upload Pose Modal
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
-  const loadData = () => {
+  const loadData = async () => {
     const favs = getSavedFavorites();
     const cols = getSavedCollections();
     const recs = getRecentPoses();
     const customs = getCustomUserPoses();
+    const photos = await getStudioPhotos();
     setFavoriteIds(favs);
     setCollections(cols);
     setRecentIds(recs);
     setCustomPoses(customs);
+    setStudioPhotos(photos);
     if (!activeCollectionId && cols.length > 0) {
       setActiveCollectionId(cols[0].id);
     }
@@ -74,15 +90,18 @@ export default function SavedPage() {
     const handleFav = () => setFavoriteIds(getSavedFavorites());
     const handleCol = () => setCollections(getSavedCollections());
     const handleCustom = () => setCustomPoses(getCustomUserPoses());
+    const handleStudio = async () => setStudioPhotos(await getStudioPhotos());
 
     window.addEventListener('arpose-favorites-changed', handleFav);
     window.addEventListener('arpose-collections-changed', handleCol);
     window.addEventListener('arpose-custom-poses-changed', handleCustom);
+    window.addEventListener('arpose-studio-roll-changed', handleStudio);
 
     return () => {
       window.removeEventListener('arpose-favorites-changed', handleFav);
       window.removeEventListener('arpose-collections-changed', handleCol);
       window.removeEventListener('arpose-custom-poses-changed', handleCustom);
+      window.removeEventListener('arpose-studio-roll-changed', handleStudio);
     };
   }, []);
 
@@ -136,16 +155,32 @@ export default function SavedPage() {
     }
   };
 
+  const handleDownloadStudioPhoto = (photo: StudioPhoto) => {
+    const src = studioFilterMode === 'bw' ? photo.bwDataUrl : photo.colorDataUrl;
+    const link = document.createElement('a');
+    link.href = src;
+    link.download = `arpose-studio-${photo.id}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleAnalyzeStudioPhoto = (photo: StudioPhoto) => {
+    const src = studioFilterMode === 'bw' ? photo.bwDataUrl : photo.colorDataUrl;
+    sessionStorage.setItem('arpose_pending_photo_analysis', src);
+    router.push('/assistant?mode=analysis');
+  };
+
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-16 animate-fadeIn">
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-4xl font-editorial font-bold text-obsidian dark:text-pure-white">
-            Saved Poses & Collections
+            Saved Poses & Studio Roll
           </h1>
           <p className="text-xs sm:text-sm text-medium-grey mt-0.5">
-            Your personal photography moodboard and pose bookmarks stored locally on this device.
+            Personal moodboards, captured studio shots, custom AI uploads, and pose bookmarks stored locally.
           </p>
         </div>
 
@@ -188,6 +223,19 @@ export default function SavedPage() {
         </button>
 
         <button
+          onClick={() => setActiveTab('studio')}
+          type="button"
+          className={`pb-3 px-4 border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${
+            activeTab === 'studio'
+              ? 'border-obsidian text-obsidian dark:border-pure-white dark:text-pure-white'
+              : 'border-transparent text-medium-grey hover:text-obsidian dark:hover:text-pure-white'
+          }`}
+        >
+          <ImageIcon className="w-3.5 h-3.5" />
+          <span>Studio Roll ({studioPhotos.length})</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('custom')}
           type="button"
           className={`pb-3 px-4 border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${
@@ -223,21 +271,151 @@ export default function SavedPage() {
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
-          <span>Recently Viewed ({recentPoses.length})</span>
+          <span>Recent ({recentPoses.length})</span>
         </button>
       </div>
 
       {/* TAB 1: FAVORITES */}
       {activeTab === 'favorites' && (
+        <PoseGrid
+          poses={favoritePoses}
+          emptyMessage="No poses saved to favourites yet. Click the bookmark icon on any pose to save it here."
+        />
+      )}
+
+      {/* TAB 2: STUDIO ROLL (CAPTURED SHOTS IN INDEXEDDB) */}
+      {activeTab === 'studio' && (
         <div className="space-y-4">
-          <PoseGrid
-            poses={favoritePoses}
-            emptyMessage="No poses saved to favourites yet. Click the bookmark icon on any pose to save it here."
-          />
+          {studioPhotos.length === 0 ? (
+            <div className="text-center py-16 px-4 rounded-2xl border-2 border-dashed border-light-grey dark:border-brand-800 bg-soft-white/40 dark:bg-brand-900/20 max-w-md mx-auto space-y-3">
+              <div className="w-12 h-12 rounded-full bg-soft-white dark:bg-brand-900 border border-light-grey dark:border-brand-800 flex items-center justify-center mx-auto text-obsidian dark:text-pure-white">
+                <Camera className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-semibold text-obsidian dark:text-pure-white">
+                Studio Roll is Empty
+              </h3>
+              <p className="text-xs text-medium-grey">
+                Capture shots in the Camera Guide and tap &ldquo;Save to Studio Roll&rdquo; to store them offline in Color & B&amp;W.
+              </p>
+              <Link
+                href="/camera"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-obsidian text-white dark:bg-pure-white dark:text-obsidian text-xs font-semibold shadow-sm"
+              >
+                <Camera className="w-4 h-4" />
+                <span>Launch Camera Guide</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-medium-grey">
+                  {studioPhotos.length} offline captured photographs (Color + B&amp;W pairs)
+                </span>
+                <div className="inline-flex p-0.5 rounded-lg bg-soft-white dark:bg-brand-900 border border-light-grey dark:border-brand-800 font-mono text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setStudioFilterMode('color')}
+                    className={`px-2.5 py-1 rounded-md transition-colors ${
+                      studioFilterMode === 'color'
+                        ? 'bg-obsidian text-white dark:bg-pure-white dark:text-obsidian font-semibold'
+                        : 'text-medium-grey'
+                    }`}
+                  >
+                    Color
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStudioFilterMode('bw')}
+                    className={`px-2.5 py-1 rounded-md transition-colors ${
+                      studioFilterMode === 'bw'
+                        ? 'bg-obsidian text-white dark:bg-pure-white dark:text-obsidian font-semibold'
+                        : 'text-medium-grey'
+                    }`}
+                  >
+                    Monochrome B&amp;W
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {studioPhotos.map((shot) => {
+                  const activeSrc = studioFilterMode === 'bw' ? shot.bwDataUrl : shot.colorDataUrl;
+                  return (
+                    <div
+                      key={shot.id}
+                      className="rounded-xl overflow-hidden border border-light-grey/80 dark:border-brand-800 bg-white dark:bg-[#151515] shadow-sm flex flex-col"
+                    >
+                      <div className="relative aspect-[3/4] bg-black overflow-hidden">
+                        <img
+                          src={activeSrc}
+                          alt={shot.poseTitle || 'Studio capture'}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await toggleStudioPhotoFavorite(shot.id);
+                          }}
+                          className="absolute top-2.5 right-2.5 p-2 rounded-full bg-black/60 text-white hover:bg-black/85 backdrop-blur-md"
+                          aria-label="Favorite shot"
+                        >
+                          <Heart className={`w-3.5 h-3.5 ${shot.favorite ? 'fill-white text-white' : 'text-white'}`} />
+                        </button>
+                      </div>
+
+                      <div className="p-3 space-y-2.5">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-semibold text-obsidian dark:text-pure-white truncate max-w-[180px]">
+                            {shot.poseTitle || 'Studio Capture'}
+                          </span>
+                          <span className="font-mono text-[10px] text-medium-grey">
+                            {new Date(shot.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadStudioPhoto(shot)}
+                            className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-lg bg-obsidian text-white dark:bg-pure-white dark:text-obsidian text-[11px] font-medium hover:opacity-90"
+                          >
+                            <Download className="w-3 h-3" />
+                            <span>Save JPG</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleAnalyzeStudioPhoto(shot)}
+                            className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white text-[11px] font-medium hover:bg-light-grey dark:hover:bg-brand-800"
+                          >
+                            <Sparkles className="w-3 h-3 text-amber-500" />
+                            <span>AI Critique</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (confirm('Delete this captured photo?')) {
+                                await deleteStudioPhoto(shot.id);
+                              }
+                            }}
+                            className="p-1.5 rounded-lg border border-red-200 dark:border-red-900/50 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {/* TAB 2: MY UPLOADS / CUSTOM POSES */}
+      {/* TAB 3: MY UPLOADS / CUSTOM POSES */}
       {activeTab === 'custom' && (
         <div className="space-y-4">
           {customPoses.length === 0 ? (
@@ -249,7 +427,7 @@ export default function SavedPage() {
                 No Custom Poses Attached Yet
               </h3>
               <p className="text-xs text-medium-grey">
-                Attach any photo from your phone or Pinterest. Our AI will break down the posture, angles, and lighting, and let you try it with live camera ghost alignment.
+                Attach any photo from your phone or Pinterest. Our AI breaks down posture, angles, and lighting, and lets you overlay it in camera.
               </p>
               <button
                 type="button"
@@ -263,7 +441,7 @@ export default function SavedPage() {
           ) : (
             <div className="space-y-4">
               <div className="flex items-center justify-between text-xs text-medium-grey">
-                <span>{customPoses.length} custom poses reverse-engineered and stored on this device</span>
+                <span>{customPoses.length} custom poses stored locally on this device</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                 {customPoses.map((p) => (
@@ -272,7 +450,7 @@ export default function SavedPage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteCustomPose(p.id)}
-                      className="absolute top-2 left-2 z-20 p-1.5 rounded-full bg-red-600/90 text-white shadow-md hover:bg-red-700 transition-all opacity-0 group-hover:opacity-100"
+                      className="absolute top-2 left-2 z-20 p-1.5 rounded-full bg-red-600/90 text-white shadow-md hover:bg-red-700 transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
                       title="Delete attached pose"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -285,10 +463,9 @@ export default function SavedPage() {
         </div>
       )}
 
-      {/* TAB 3: COLLECTIONS */}
+      {/* TAB 4: COLLECTIONS */}
       {activeTab === 'collections' && (
         <div className="space-y-6">
-          {/* Horizontal Collection Strip */}
           <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-none">
             {collections.map((col) => {
               const isSelected = col.id === activeCollectionId;
@@ -340,7 +517,6 @@ export default function SavedPage() {
                     </button>
                   )}
 
-                  {/* Actions for custom collections */}
                   {col.isCustom && !isEditing && (
                     <div className="flex items-center gap-1 ml-1 opacity-70 hover:opacity-100">
                       <button
@@ -373,7 +549,6 @@ export default function SavedPage() {
             })}
           </div>
 
-          {/* Active Collection Description & Poses */}
           {currentCollection && (
             <div className="space-y-4 pt-2">
               <div className="flex items-baseline justify-between border-b border-light-grey/80 dark:border-brand-800 pb-3">
@@ -392,28 +567,52 @@ export default function SavedPage() {
                 </span>
               </div>
 
-              <PoseGrid
-                poses={collectionPoses}
-                emptyMessage="This collection is empty. Open any pose and tap 'Collections' to add it."
-              />
+              {collectionPoses.length === 0 ? (
+                <PoseGrid
+                  poses={[]}
+                  emptyMessage="This collection is empty. Open any pose and tap 'Collections' to add it."
+                />
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+                  {collectionPoses.map((p, idx) => (
+                    <div key={p.id} className="relative group">
+                      <PoseCard pose={p} priority={idx < 4} />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          togglePoseInCollection(currentCollection.id, p.id);
+                          setCollections(getSavedCollections());
+                        }}
+                        className="absolute top-2.5 left-2.5 z-20 px-2 py-0.5 rounded-full bg-black/75 text-white text-[9px] font-mono uppercase opacity-90 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-red-600 transition-all"
+                        title="Remove from collection"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
       )}
 
-      {/* TAB 3: RECENTLY VIEWED */}
+      {/* TAB 5: RECENTLY VIEWED */}
       {activeTab === 'recent' && (
-        <div className="space-y-4">
-          <PoseGrid
-            poses={recentPoses}
-            emptyMessage="No poses visited in this session yet."
-          />
-        </div>
+        <PoseGrid
+          poses={recentPoses}
+          emptyMessage="No poses visited in this session yet."
+        />
       )}
 
       {/* Create Custom Collection Modal */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/70 dark:bg-black/80 backdrop-blur-md animate-fadeIn">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsCreateModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/70 dark:bg-black/80 backdrop-blur-md animate-fadeIn"
+        >
           <div className="relative w-full max-w-sm bg-white dark:bg-[#141414] border border-light-grey dark:border-brand-800 rounded-2xl p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-obsidian dark:text-pure-white">

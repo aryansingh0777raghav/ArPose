@@ -1,9 +1,12 @@
 'use client';
 
 import React from 'react';
-import { Search, X, SlidersHorizontal, RotateCcw } from 'lucide-react';
+import { Search, X, SlidersHorizontal, RotateCcw, MapPin, ArrowUpDown } from 'lucide-react';
 import { GenderCategory } from '@/types/pose';
 import { CATEGORIES_MEN, CATEGORIES_WOMEN } from '@/data/poses';
+
+export type SettingFilter = 'All' | 'Street & Outdoor' | 'Studio & Indoor' | 'Cafe & Travel' | 'Home & Mirror';
+export type SortOption = 'default' | 'popular' | 'custom-first';
 
 interface PoseFiltersProps {
   gender: GenderCategory;
@@ -12,11 +15,24 @@ interface PoseFiltersProps {
   onCategoryChange: (cat: string) => void;
   selectedDifficulty: string;
   onDifficultyChange: (diff: string) => void;
+  selectedSetting: SettingFilter;
+  onSettingChange: (setting: SettingFilter) => void;
+  sortBy: SortOption;
+  onSortChange: (sort: SortOption) => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
+  onSearchSubmit?: () => void;
   onReset: () => void;
   totalResults: number;
 }
+
+const SETTING_OPTIONS: SettingFilter[] = [
+  'All',
+  'Street & Outdoor',
+  'Studio & Indoor',
+  'Cafe & Travel',
+  'Home & Mirror',
+];
 
 export const PoseFilters: React.FC<PoseFiltersProps> = ({
   gender,
@@ -25,35 +41,48 @@ export const PoseFilters: React.FC<PoseFiltersProps> = ({
   onCategoryChange,
   selectedDifficulty,
   onDifficultyChange,
+  selectedSetting,
+  onSettingChange,
+  sortBy,
+  onSortChange,
   searchQuery,
   onSearchChange,
+  onSearchSubmit,
   onReset,
   totalResults,
 }) => {
-  const currentCategories = gender === 'men'
-    ? CATEGORIES_MEN
-    : gender === 'women'
-    ? CATEGORIES_WOMEN
-    : Array.from(new Set(['All', ...CATEGORIES_MEN.slice(1), ...CATEGORIES_WOMEN.slice(1)]));
+  const currentCategories =
+    gender === 'men'
+      ? CATEGORIES_MEN
+      : gender === 'women'
+      ? CATEGORIES_WOMEN
+      : Array.from(new Set(['All', ...CATEGORIES_MEN.slice(1), ...CATEGORIES_WOMEN.slice(1)]));
 
   const hasActiveFilters =
     gender !== 'all' ||
     selectedCategory !== 'All' ||
     selectedDifficulty !== 'All' ||
+    selectedSetting !== 'All' ||
+    sortBy !== 'default' ||
     searchQuery.trim().length > 0;
 
   return (
-    <div className="space-y-4 mb-6">
+    <div className="space-y-3.5 mb-6">
       {/* Top Bar: Search Input & Gender Pill Switcher */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        {/* Search */}
-        <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-medium-grey" />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSearchSubmit?.();
+          }}
+          className="relative flex-1"
+        >
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-medium-grey pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search poses, outfits (e.g. 'black shirt', 'stairs', 'portrait')..."
+            placeholder="Search poses, outfits, locations (e.g. 'black shirt', 'stairs', 'saree')..."
             className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm bg-soft-white/80 dark:bg-brand-900/60 border border-light-grey dark:border-brand-800 rounded-full text-obsidian dark:text-pure-white placeholder-medium-grey focus:outline-none focus:ring-1 focus:ring-obsidian dark:focus:ring-pure-white transition-all"
           />
           {searchQuery && (
@@ -61,11 +90,12 @@ export const PoseFilters: React.FC<PoseFiltersProps> = ({
               onClick={() => onSearchChange('')}
               type="button"
               className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-medium-grey hover:text-obsidian dark:hover:text-pure-white"
+              aria-label="Clear filter query"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
-        </div>
+        </form>
 
         {/* Gender Segmented Switcher */}
         <div className="inline-flex p-1 rounded-full bg-soft-white dark:bg-brand-900 border border-light-grey dark:border-brand-800 self-start sm:self-auto">
@@ -90,7 +120,7 @@ export const PoseFilters: React.FC<PoseFiltersProps> = ({
       </div>
 
       {/* Category Pills (Horizontal Scroll) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-none text-xs">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
         {currentCategories.map((cat) => {
           const isSelected = selectedCategory === cat;
           return (
@@ -110,27 +140,62 @@ export const PoseFilters: React.FC<PoseFiltersProps> = ({
         })}
       </div>
 
-      {/* Difficulty & Quick Filters Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-light-grey/60 dark:border-brand-800/60 text-xs">
-        <div className="flex items-center gap-2">
-          <span className="text-medium-grey flex items-center gap-1 font-mono text-[11px]">
-            <SlidersHorizontal className="w-3 h-3" />
-            Difficulty:
-          </span>
-          {['All', 'Easy', 'Medium', 'Advanced'].map((diff) => (
-            <button
-              key={diff}
-              type="button"
-              onClick={() => onDifficultyChange(diff)}
-              className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono transition-colors ${
-                selectedDifficulty === diff
-                  ? 'bg-obsidian text-white dark:bg-pure-white dark:text-obsidian'
-                  : 'text-medium-grey hover:text-obsidian dark:hover:text-pure-white'
-              }`}
+      {/* Setting Filter + Difficulty + Sort Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-light-grey/60 dark:border-brand-800/60 text-xs">
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Difficulty */}
+          <div className="flex items-center gap-1.5">
+            <span className="text-medium-grey flex items-center gap-1 font-mono text-[11px]">
+              <SlidersHorizontal className="w-3 h-3" />
+              Level:
+            </span>
+            {['All', 'Easy', 'Medium', 'Advanced'].map((diff) => (
+              <button
+                key={diff}
+                type="button"
+                onClick={() => onDifficultyChange(diff)}
+                className={`px-2 py-0.5 rounded-md text-[11px] font-mono transition-colors ${
+                  selectedDifficulty === diff
+                    ? 'bg-obsidian text-white dark:bg-pure-white dark:text-obsidian'
+                    : 'text-medium-grey hover:text-obsidian dark:hover:text-pure-white'
+                }`}
+              >
+                {diff}
+              </button>
+            ))}
+          </div>
+
+          {/* Location Setting */}
+          <div className="flex items-center gap-1.5">
+            <MapPin className="w-3 h-3 text-medium-grey" />
+            <select
+              value={selectedSetting}
+              onChange={(e) => onSettingChange(e.target.value as SettingFilter)}
+              aria-label="Filter by location setting"
+              className="text-[11px] font-mono py-1 px-2 rounded-md border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white focus:outline-none"
             >
-              {diff}
-            </button>
-          ))}
+              {SETTING_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt === 'All' ? 'All Settings' : opt}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Sort */}
+          <div className="flex items-center gap-1.5">
+            <ArrowUpDown className="w-3 h-3 text-medium-grey" />
+            <select
+              value={sortBy}
+              onChange={(e) => onSortChange(e.target.value as SortOption)}
+              aria-label="Sort poses"
+              className="text-[11px] font-mono py-1 px-2 rounded-md border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white focus:outline-none"
+            >
+              <option value="default">Curated Order</option>
+              <option value="popular">Most Popular</option>
+              <option value="custom-first">My Custom First</option>
+            </select>
+          </div>
         </div>
 
         <div className="flex items-center gap-3">

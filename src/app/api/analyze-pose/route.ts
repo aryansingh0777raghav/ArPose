@@ -1,24 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const { image, provider = 'groq', apiKey, model } = body;
-
-    if (!apiKey || typeof apiKey !== 'string' || apiKey.trim().length < 5) {
-      return NextResponse.json(
-        { error: 'Please enter a valid API key (e.g. from console.groq.com or Google AI Studio).' },
-        { status: 400 }
-      );
-    }
-
-    if (!image) {
-      return NextResponse.json({ error: 'No image data provided' }, { status: 400 });
-    }
-
-    const cleanBase64 = image.includes(',') ? image.split(',')[1] : image;
-
-    const prompt = `You are a world-class editorial photography and pose director at ArPose.
+const REVERSE_POSE_PROMPT = `You are a world-class editorial photography and pose director at ArPose.
 The user has attached their own reference photograph.
 Carefully examine this exact image: identify the subject (man, woman, animal, or object), what they are wearing, how their torso, hands, legs, head, and facial expression are positioned, and what the background and lighting look like.
 Reverse-engineer this exact photograph into step-by-step instructions so anyone can replicate the shot with their smartphone.
@@ -49,16 +31,71 @@ Return ONLY a valid JSON object matching this schema without any markdown format
   }
 }`;
 
+const CRITIQUE_PROMPT = `You are a world-class editorial photography and pose critique director at ArPose.
+Analyze this user's photograph strictly and specifically in terms of posture, body language, hands, head angle, camera framing, and lighting contrast.
+Return ONLY a valid JSON object matching this exact schema without any markdown formatting:
+{
+  "score": 88,
+  "overallImpression": "1-2 sentence specific assessment of this photograph",
+  "strengths": ["Specific strength 1", "Specific strength 2", "Specific strength 3"],
+  "improvements": ["Specific actionable improvement 1", "Specific actionable improvement 2"],
+  "bodyAlignment": "Specific feedback on spine, shoulders, hips, and limbs seen in this image",
+  "framingAndAngle": "Specific feedback on lens height, headroom, and composition margins",
+  "lightingQuality": "Specific feedback on highlights, shadow fall-off, and contrast",
+  "suggestedNextPose": "Name of an ideal alternative pose to try next"
+}`;
+
+function parseCleanJson(rawText: string) {
+  const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  const sliced = firstBrace !== -1 && lastBrace > firstBrace
+    ? cleaned.slice(firstBrace, lastBrace + 1)
+    : cleaned;
+  return JSON.parse(sliced);
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const {
+      image,
+      provider = 'groq',
+      apiKey,
+      model,
+      customEndpoint,
+      mode = 'reverse-pose',
+    } = body;
+
+    if (!apiKey || typeof apiKey !== 'string' || apiKey.trim().length < 5) {
+      return NextResponse.json(
+        { error: 'Please enter a valid API key (e.g. from console.groq.com or Google AI Studio).' },
+        { status: 400 }
+      );
+    }
+
+    if (!image || typeof image !== 'string') {
+      return NextResponse.json({ error: 'No image data provided' }, { status: 400 });
+    }
+
+    const cleanBase64 = image.includes(',') ? image.split(',')[1] : image;
+    const prompt = mode === 'critique' ? CRITIQUE_PROMPT : REVERSE_POSE_PROMPT;
+    const payloadKey = mode === 'critique' ? 'feedback' : 'pose';
+
     // 1. GROQ VISION
     if (provider === 'groq') {
       const candidateModels = [
         'meta-llama/llama-4-scout-17b-16e-instruct',
+        'meta-llama/llama-4-maverick-17b-128e-instruct',
         'qwen/qwen3.8-27b',
-        'llama-3.2-90b-vision-preview',
       ];
 
-      // If user specified a custom model that isn't the decommissioned one, prioritize it
-      if (model && model !== 'llama-3.2-11b-vision-preview' && !candidateModels.includes(model)) {
+      const legacyModels = new Set([
+        'llama-3.2-11b-vision-preview',
+        'llama-3.2-90b-vision-preview',
+      ]);
+
+      if (model && !legacyModels.has(model) && !candidateModels.includes(model)) {
         candidateModels.unshift(model);
       }
 
@@ -97,12 +134,10 @@ Return ONLY a valid JSON object matching this schema without any markdown format
           const data = await groqRes.json();
           if (groqRes.ok) {
             const rawText = data.choices?.[0]?.message?.content || '';
-            const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-            const parsed = JSON.parse(cleanJson);
-            return NextResponse.json({ success: true, pose: parsed, modelUsed: m });
+            const parsed = parseCleanJson(rawText);
+            return NextResponse.json({ success: true, [payloadKey]: parsed, modelUsed: m });
           } else {
             lastError = data?.error?.message || `Groq API Error: HTTP ${groqRes.status}`;
-            console.warn(`Groq model ${m} failed:`, lastError);
             if (
               lastError.includes('decommissioned') ||
               lastError.includes('not found') ||
@@ -126,49 +161,72 @@ Return ONLY a valid JSON object matching this schema without any markdown format
 
     // 2. GOOGLE GEMINI VISION
     if (provider === 'gemini') {
-      const selectedModel = model || 'gemini-1.5-flash';
-      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey.trim()}`;
-
-      const geminiRes = await fetch(geminiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: prompt },
-                {
-                  inlineData: {
-                    mimeType: 'image/jpeg',
-                    data: cleanBase64,
-                  },
-                },
-              ],
-            },
-          ],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.2,
-          },
-        }),
-      });
-
-      const data = await geminiRes.json();
-      if (!geminiRes.ok) {
-        const errorMsg = data?.error?.message || `Gemini API Error: HTTP ${geminiRes.status}`;
-        return NextResponse.json({ error: errorMsg }, { status: geminiRes.status });
+      const candidateModels = [
+        'gemini-3.8-flash',
+        'gemini-2.5-flash',
+        'gemini-2.0-flash',
+        'gemini-1.5-flash',
+      ];
+      if (model && !candidateModels.includes(model)) {
+        candidateModels.unshift(model);
       }
 
-      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-      const parsed = JSON.parse(cleanJson);
-      return NextResponse.json({ success: true, pose: parsed });
+      let lastError = '';
+      for (const m of candidateModels) {
+        try {
+          const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey.trim()}`;
+          const geminiRes = await fetch(geminiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [
+                    { text: prompt },
+                    {
+                      inlineData: {
+                        mimeType: 'image/jpeg',
+                        data: cleanBase64,
+                      },
+                    },
+                  ],
+                },
+              ],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.2,
+              },
+            }),
+          });
+
+          const data = await geminiRes.json();
+          if (geminiRes.ok) {
+            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const parsed = parseCleanJson(rawText);
+            return NextResponse.json({ success: true, [payloadKey]: parsed, modelUsed: m });
+          } else {
+            lastError = data?.error?.message || `Gemini API Error: HTTP ${geminiRes.status}`;
+            if (geminiRes.status === 404 || lastError.includes('not found') || lastError.includes('not supported')) {
+              continue;
+            }
+            return NextResponse.json({ error: lastError }, { status: geminiRes.status });
+          }
+        } catch (e: unknown) {
+          lastError = e instanceof Error ? e.message : 'Gemini connection failed';
+        }
+      }
+
+      return NextResponse.json({ error: `Gemini Vision error: ${lastError}` }, { status: 400 });
     }
 
-    // 3. OPENAI VISION
+    // 3. OPENAI OR CUSTOM VISION
     if (provider === 'openai' || provider === 'custom') {
-      const selectedModel = model || 'gpt-4o-mini';
-      const openaiRes = await fetch('https://api.openai.com/v1/chat/completions', {
+      const selectedModel = model && model !== 'default' ? model : 'gpt-4o-mini';
+      const targetUrl = provider === 'custom' && customEndpoint?.trim()
+        ? customEndpoint.trim()
+        : 'https://api.openai.com/v1/chat/completions';
+
+      const openaiRes = await fetch(targetUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -193,7 +251,7 @@ Return ONLY a valid JSON object matching this schema without any markdown format
             },
           ],
           temperature: 0.2,
-          response_format: { type: 'json_object' },
+          ...(provider === 'openai' ? { response_format: { type: 'json_object' } } : {}),
         }),
       });
 
@@ -204,8 +262,8 @@ Return ONLY a valid JSON object matching this schema without any markdown format
       }
 
       const rawText = data.choices?.[0]?.message?.content || '';
-      const parsed = JSON.parse(rawText.trim());
-      return NextResponse.json({ success: true, pose: parsed });
+      const parsed = parseCleanJson(rawText);
+      return NextResponse.json({ success: true, [payloadKey]: parsed, modelUsed: selectedModel });
     }
 
     return NextResponse.json({ error: `Unsupported provider: ${provider}` }, { status: 400 });

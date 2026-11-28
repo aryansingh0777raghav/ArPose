@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Key,
@@ -36,6 +37,11 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({
 
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -45,8 +51,20 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({
       setModel(config.model || PROVIDER_MODELS[config.provider || 'groq'][0].value);
       setCustomEndpoint(config.customEndpoint || '');
       setTestResult(null);
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
     }
-  }, [isOpen]);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   // When provider changes, select its first model
   const handleProviderChange = (newProvider: AIProvider) => {
@@ -90,10 +108,15 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({
     setTestResult(null);
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-obsidian/70 dark:bg-black/80 backdrop-blur-md animate-fadeIn">
+  return createPortal(
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-obsidian/70 dark:bg-black/80 backdrop-blur-md"
+    >
       <div className="relative w-full max-w-lg bg-white dark:bg-[#131313] border border-light-grey dark:border-brand-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-light-grey/80 dark:border-brand-800 bg-soft-white/40 dark:bg-brand-900/30">
@@ -278,6 +301,7 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

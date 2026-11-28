@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -13,20 +13,31 @@ import {
   BookOpen,
   ArrowRight,
   TrendingUp,
-  Bookmark,
-  Layers
+  Layers,
+  ImagePlus
 } from 'lucide-react';
 import { POSES_DATA } from '@/data/poses';
-import { PoseCard } from '@/components/pose/PoseCard';
 import { PoseGrid } from '@/components/pose/PoseGrid';
+import { UploadPoseModal } from '@/components/pose/UploadPoseModal';
+import { addRecentSearch, getCustomUserPoses } from '@/utils/storage';
 
 export default function HomePage() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [customCount, setCustomCount] = useState(0);
+
+  useEffect(() => {
+    setCustomCount(getCustomUserPoses().length);
+    const onCustom = () => setCustomCount(getCustomUserPoses().length);
+    window.addEventListener('arpose-custom-poses-changed', onCustom);
+    return () => window.removeEventListener('arpose-custom-poses-changed', onCustom);
+  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
+      addRecentSearch(searchQuery.trim());
       router.push(`/explore?q=${encodeURIComponent(searchQuery.trim())}`);
     } else {
       router.push('/explore');
@@ -36,7 +47,19 @@ export default function HomePage() {
   const menPosesCount = POSES_DATA.filter((p) => p.gender === 'men').length;
   const womenPosesCount = POSES_DATA.filter((p) => p.gender === 'women').length;
 
-  const poseOfTheDay = POSES_DATA.find((p) => p.featured) || POSES_DATA[0];
+  // Deterministic calendar-day Pose of the Day spotlight
+  const poseOfTheDay = useMemo(() => {
+    const featured = POSES_DATA.filter((p) => p.featured);
+    const pool = featured.length > 0 ? featured : POSES_DATA;
+    const now = new Date();
+    const dayIndex = Math.floor(
+      (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) -
+        Date.UTC(now.getFullYear(), 0, 0)) /
+        86400000
+    );
+    return pool[dayIndex % pool.length];
+  }, []);
+
   const trendingPoses = POSES_DATA.filter((p) => p.trending).slice(0, 4);
   const recentPoses = POSES_DATA.slice(0, 4);
 
@@ -165,10 +188,37 @@ export default function HomePage() {
 
       {/* Quick Access Utility Bar */}
       <section className="space-y-3">
-        <h2 className="text-xs font-mono uppercase tracking-widest text-medium-grey">
-          Quick Access
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-mono uppercase tracking-widest text-medium-grey">
+            Quick Access
+          </h2>
+          <button
+            type="button"
+            onClick={() => setIsUploadModalOpen(true)}
+            className="text-xs font-medium text-obsidian dark:text-pure-white hover:underline inline-flex items-center gap-1.5"
+          >
+            <ImagePlus className="w-3.5 h-3.5" />
+            <span>Attach Custom Pose {customCount > 0 ? `(${customCount})` : ''}</span>
+          </button>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <button
+            type="button"
+            onClick={() => setIsUploadModalOpen(true)}
+            className="p-4 rounded-xl border border-obsidian/25 dark:border-white/25 bg-obsidian text-white dark:bg-pure-white dark:text-obsidian hover:opacity-95 transition-all shadow-sm group flex flex-col justify-between h-28 text-left"
+          >
+            <div className="flex items-center justify-between w-full">
+              <ImagePlus className="w-4 h-4" />
+              <span className="text-[9px] font-mono uppercase opacity-80">+ AI Scan</span>
+            </div>
+            <div>
+              <h4 className="text-xs font-semibold group-hover:underline">
+                Attach Your Pose
+              </h4>
+              <p className="text-[11px] opacity-75">Analyze & overlay</p>
+            </div>
+          </button>
+
           <Link
             href="/assistant"
             className="p-4 rounded-xl border border-light-grey/80 dark:border-brand-800 bg-white dark:bg-[#141414] hover:border-obsidian/30 dark:hover:border-white/30 transition-all shadow-sm group flex flex-col justify-between h-28"
@@ -342,6 +392,11 @@ export default function HomePage() {
 
         <PoseGrid poses={recentPoses} />
       </section>
+
+      <UploadPoseModal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+      />
     </div>
   );
 }

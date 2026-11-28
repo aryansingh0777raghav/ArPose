@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Camera,
-  Compass,
   Bookmark,
   Sparkles,
   BookOpen,
@@ -18,9 +17,10 @@ import { useTheme } from '../theme/ThemeProvider';
 
 interface NavbarProps {
   onOpenCreatorModal: () => void;
+  onOpenSearchModal?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenCreatorModal }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenCreatorModal, onOpenSearchModal }) => {
   const pathname = usePathname();
   const { resolvedTheme, toggleTheme } = useTheme();
 
@@ -35,7 +35,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreatorModal }) => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-light-grey/80 dark:border-brand-800 bg-white/80 dark:bg-[#111111]/80 backdrop-blur-md transition-colors">
+    <header className="sticky top-0 z-40 w-full border-b border-light-grey/80 dark:border-brand-800 bg-white/85 dark:bg-[#111111]/85 backdrop-blur-md transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         {/* Brand Logo */}
         <div className="flex items-center gap-4">
@@ -50,7 +50,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreatorModal }) => {
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+        <nav className="hidden md:flex items-center gap-1 lg:gap-1.5">
           {navLinks.map((item) => {
             const isActive = pathname === item.href;
             const Icon = item.icon;
@@ -71,16 +71,29 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreatorModal }) => {
           })}
         </nav>
 
-        {/* Right Action Icons: Search Shortcut, Theme Toggle, Creator Shortcut */}
-        <div className="flex items-center gap-2">
-          {/* Quick Search trigger on mobile */}
-          <Link
-            href="/explore"
-            aria-label="Search poses"
-            className="md:hidden p-2 rounded-full text-dark-grey dark:text-brand-300 hover:bg-light-grey dark:hover:bg-brand-800 transition-colors"
-          >
-            <Search className="w-4 h-4" />
-          </Link>
+        {/* Right Action Icons: Command Search, Theme Toggle, Creator Shortcut */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Quick Command Search trigger */}
+          {onOpenSearchModal ? (
+            <button
+              type="button"
+              onClick={onOpenSearchModal}
+              aria-label="Global Pose Search (Ctrl+K)"
+              className="inline-flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-full text-dark-grey dark:text-brand-300 hover:bg-light-grey dark:hover:bg-brand-800 sm:border sm:border-light-grey sm:dark:border-brand-800 sm:bg-soft-white/60 sm:dark:bg-brand-900/40 transition-colors"
+              title="Search poses & guides (Ctrl+K)"
+            >
+              <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+              <span className="hidden xl:inline text-[10px] font-mono text-medium-grey">Ctrl K</span>
+            </button>
+          ) : (
+            <Link
+              href="/explore"
+              aria-label="Search poses"
+              className="md:hidden p-2 rounded-full text-dark-grey dark:text-brand-300 hover:bg-light-grey dark:hover:bg-brand-800 transition-colors"
+            >
+              <Search className="w-4 h-4" />
+            </Link>
+          )}
 
           {/* Theme Switcher */}
           <button

@@ -18,7 +18,8 @@ import {
   Shirt,
   MapPin,
   Compass,
-  Check
+  Check,
+  Trash2
 } from 'lucide-react';
 import { POSES_DATA } from '@/data/poses';
 import { Pose, PoseCollection } from '@/types/pose';
@@ -29,7 +30,8 @@ import {
   recordRecentPose,
   getSavedCollections,
   togglePoseInCollection,
-  getCustomUserPoses
+  getCustomUserPoses,
+  deleteCustomUserPose
 } from '@/utils/storage';
 
 export default function PoseDetailPage() {
@@ -41,9 +43,22 @@ export default function PoseDetailPage() {
   const [loading, setLoading] = useState(true);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [imageError, setImageError] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [activeImageIndex, poseId]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isFullscreen) setIsFullscreen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isFullscreen]);
 
   // Accordion open states
   const [openGuidance, setOpenGuidance] = useState<Record<string, boolean>>({
@@ -175,6 +190,22 @@ export default function PoseDetailPage() {
           >
             <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
           </button>
+
+          {pose.isCustom && (
+            <button
+              onClick={() => {
+                if (confirm('Delete this attached custom pose?')) {
+                  deleteCustomUserPose(pose.id);
+                  router.push('/saved');
+                }
+              }}
+              type="button"
+              className="p-2 rounded-full border border-red-200 dark:border-red-900/60 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+              title="Delete Custom Pose"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -215,14 +246,25 @@ export default function PoseDetailPage() {
         {/* Left: Visual Photography Gallery */}
         <div className="lg:col-span-6 space-y-4">
           <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-light-grey/40 dark:bg-brand-900/40 border border-light-grey/80 dark:border-brand-800 shadow-md group">
-            <Image
-              src={allImages[activeImageIndex]}
-              alt={pose.title}
-              fill
-              priority
-              unoptimized={Boolean(pose.isCustom || allImages[activeImageIndex]?.startsWith('data:') || allImages[activeImageIndex]?.startsWith('blob:'))}
-              className="object-cover filter grayscale contrast-[1.2] brightness-[0.98] transition-transform duration-500"
-            />
+            {imageError ? (
+              <div className="absolute inset-0 bg-neutral-900 flex flex-col items-center justify-center p-6 text-center text-neutral-400 space-y-2">
+                <Camera className="w-8 h-8 text-neutral-500" />
+                <span className="text-xs font-medium text-neutral-200">{pose.title}</span>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
+                  Reference Offline
+                </span>
+              </div>
+            ) : (
+              <Image
+                src={allImages[activeImageIndex]}
+                alt={pose.title}
+                fill
+                priority
+                unoptimized={Boolean(pose.isCustom || allImages[activeImageIndex]?.startsWith('data:') || allImages[activeImageIndex]?.startsWith('blob:'))}
+                onError={() => setImageError(true)}
+                className="object-cover filter grayscale contrast-[1.2] brightness-[0.98] transition-transform duration-500"
+              />
+            )}
 
             {/* Fullscreen Trigger */}
             <button

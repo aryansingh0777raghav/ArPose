@@ -17,6 +17,7 @@ import { Pose, PoseCategory, DifficultyLevel } from '@/types/pose';
 import { AIConfig } from '@/types/ai';
 import { getAIConfig, saveAIConfig, saveCustomUserPose } from '@/utils/storage';
 import { analyzeUploadedPoseImage } from '@/utils/aiService';
+import { compressImageFile } from '@/utils/imageAnalysis';
 
 interface UploadPoseModalProps {
   isOpen: boolean;
@@ -71,17 +72,24 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
     setMounted(true);
   }, []);
 
-  // Lock body scroll whenever modal is open so background never jumps or scrolls
+  // Lock body scroll & Escape-to-close whenever modal is open
   useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', onKeyDown);
     } else {
       document.body.style.overflow = '';
     }
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   if (!isOpen || !mounted) return null;
 
@@ -93,51 +101,24 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
     setTitle('');
   };
 
-  const compressImageFile = (file: File): Promise<string> => {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new window.Image();
-        img.onload = () => {
-          const maxDim = 800;
-          let { width, height } = img;
-          if (width > maxDim || height > maxDim) {
-            if (width > height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
-            } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) {
-            resolve(e.target?.result as string);
-            return;
-          }
-          ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
-        };
-        img.onerror = () => resolve(e.target?.result as string);
-        img.src = e.target?.result as string;
-      };
-      reader.onerror = () => resolve('');
-      reader.readAsDataURL(file);
-    });
+  const processSelectedFile = async (file: File) => {
+    if (!file.type.startsWith('image/')) return;
+    setIsAnalyzing(true);
+    setApiErrorMessage(null);
+    const compressed = await compressImageFile(file);
+    if (!compressed) {
+      setIsAnalyzing(false);
+      return;
+    }
+    setUploadedImage(compressed);
+    setHasAnalyzed(false);
+    runAIAnalysis(compressed);
   };
 
   const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setIsAnalyzing(true);
-      setApiErrorMessage(null);
-      const compressed = await compressImageFile(file);
-      setUploadedImage(compressed);
-      setHasAnalyzed(false);
-      runAIAnalysis(compressed);
+      await processSelectedFile(file);
     }
   };
 
@@ -278,9 +259,21 @@ export const UploadPoseModal: React.FC<UploadPoseModalProps> = ({
 
         {/* Scrollable Content Body - Guaranteed never to push the footer away */}
         <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs text-dark-grey dark:text-brand-300 flex-1 min-h-0">
-          {/* STATE 1: Choose photo (Zero scroll needed, compact & instant) */}
+          {/* STATE 1: Choose photo (Zero scroll needed, compact & instant + Drag & Drop) */}
           {!uploadedImage ? (
-            <div className="relative border-2 border-dashed border-light-grey dark:border-brand-800 hover:border-obsidian dark:hover:border-pure-white rounded-xl p-6 text-center transition-all bg-soft-white/40 dark:bg-brand-900/10 cursor-pointer group">
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onDrop={async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const file = e.dataTransfer.files?.[0];
+                if (file) await processSelectedFile(file);
+              }}
+              className="relative border-2 border-dashed border-light-grey dark:border-brand-800 hover:border-obsidian dark:hover:border-pure-white rounded-xl p-6 text-center transition-all bg-soft-white/40 dark:bg-brand-900/10 cursor-pointer group"
+            >
               <div className="w-12 h-12 rounded-full bg-white dark:bg-brand-900 border border-light-grey dark:border-brand-800 flex items-center justify-center mx-auto text-obsidian dark:text-pure-white mb-3 shadow-sm group-hover:scale-105 transition-transform">
                 <ImagePlus className="w-5 h-5 text-obsidian dark:text-pure-white" />
               </div>

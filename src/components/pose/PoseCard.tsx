@@ -15,6 +15,7 @@ interface PoseCardProps {
 export const PoseCard: React.FC<PoseCardProps> = ({ pose, priority = false }) => {
   const [isSaved, setIsSaved] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     setIsSaved(isPoseFavorited(pose.id));
@@ -37,38 +38,51 @@ export const PoseCard: React.FC<PoseCardProps> = ({ pose, priority = false }) =>
   const getDifficultyColor = (diff: string) => {
     switch (diff) {
       case 'Easy':
-        return 'text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800';
+        return 'text-neutral-700 dark:text-neutral-300 bg-neutral-100/90 dark:bg-neutral-800/90';
       case 'Medium':
-        return 'text-neutral-800 dark:text-neutral-200 bg-neutral-200 dark:bg-neutral-700';
+        return 'text-neutral-900 dark:text-neutral-100 bg-neutral-200/90 dark:bg-neutral-700/90';
       case 'Advanced':
-        return 'text-black dark:text-white bg-neutral-300 dark:bg-neutral-600 font-semibold';
+        return 'text-white dark:text-black bg-neutral-900/90 dark:bg-neutral-100/90 font-semibold';
       default:
         return 'text-medium-grey bg-light-grey dark:bg-brand-800';
     }
   };
 
   return (
-    <div className="group relative flex flex-col rounded-xl overflow-hidden bg-white dark:bg-[#151515] border border-light-grey/80 dark:border-brand-800 transition-all duration-300 hover:shadow-lg hover:border-obsidian/30 dark:hover:border-white/20">
+    <div className="group relative flex flex-col rounded-xl overflow-hidden bg-white dark:bg-[#151515] border border-light-grey/80 dark:border-brand-800 transition-all duration-300 hover:shadow-lg hover:border-obsidian/30 dark:hover:border-white/25">
       {/* Image container */}
-      <Link href={`/pose/${pose.id}`} className="relative aspect-[3/4] overflow-hidden bg-light-grey/50 dark:bg-brand-900/50 block">
-        {/* Skeleton placeholder while loading */}
-        {!imageLoaded && (
-          <div className="absolute inset-0 bg-light-grey/60 dark:bg-brand-800/40 animate-pulse" />
-        )}
+      <div className="relative aspect-[3/4] overflow-hidden bg-light-grey/50 dark:bg-brand-900/50">
+        <Link href={`/pose/${pose.id}`} className="absolute inset-0 block">
+          {/* Skeleton placeholder while loading */}
+          {!imageLoaded && !imageError && (
+            <div className="absolute inset-0 bg-light-grey/60 dark:bg-brand-800/40 animate-pulse" />
+          )}
 
-        {/* Editorial Monochrome Photography Image */}
-        <Image
-          src={pose.coverImage}
-          alt={pose.title}
-          fill
-          unoptimized={Boolean(pose.isCustom || pose.coverImage.startsWith('data:') || pose.coverImage.startsWith('blob:'))}
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          priority={priority}
-          onLoad={() => setImageLoaded(true)}
-          className={`object-cover filter grayscale contrast-[1.18] brightness-[0.98] transition-all duration-500 group-hover:scale-[1.03] group-hover:contrast-[1.25] ${
-            imageLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
+          {/* Monochrome Editorial Image with offline/broken-link fallback */}
+          {imageError ? (
+            <div className="absolute inset-0 bg-neutral-900 flex flex-col items-center justify-center p-4 text-center text-neutral-400 space-y-2">
+              <Camera className="w-7 h-7 text-neutral-500" />
+              <span className="text-[11px] font-medium text-neutral-200 line-clamp-2">{pose.title}</span>
+              <span className="text-[9px] font-mono uppercase tracking-widest text-neutral-500">
+                Offline Reference
+              </span>
+            </div>
+          ) : (
+            <Image
+              src={pose.coverImage}
+              alt={pose.title}
+              fill
+              unoptimized={Boolean(pose.isCustom || pose.coverImage.startsWith('data:') || pose.coverImage.startsWith('blob:'))}
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              priority={priority}
+              onLoad={() => setImageLoaded(true)}
+              onError={() => setImageError(true)}
+              className={`object-cover filter grayscale contrast-[1.18] brightness-[0.98] transition-all duration-500 group-hover:scale-[1.03] group-hover:contrast-[1.25] ${
+                imageLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          )}
+        </Link>
 
         {/* Top badging */}
         <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
@@ -99,14 +113,17 @@ export const PoseCard: React.FC<PoseCardProps> = ({ pose, priority = false }) =>
           </button>
         </div>
 
-        {/* Quick Camera Action pill on hover */}
-        <div className="absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10">
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-black/80 text-white backdrop-blur-md border border-white/20 shadow-lg">
-            <Camera className="w-3 h-3" />
-            Try Pose
-          </span>
-        </div>
-      </Link>
+        {/* Direct Launch Camera Guide Action pill */}
+        <Link
+          href={`/camera?poseId=${pose.id}`}
+          onClick={(e) => e.stopPropagation()}
+          className="absolute bottom-2.5 right-2.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 z-10 inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-black/80 hover:bg-black text-white backdrop-blur-md border border-white/20 shadow-lg"
+          title="Open straight in Camera Guide"
+        >
+          <Camera className="w-3 h-3" />
+          <span>Try Pose</span>
+        </Link>
+      </div>
 
       {/* Metadata */}
       <div className="p-3.5 flex flex-col justify-between flex-grow">

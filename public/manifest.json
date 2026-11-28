@@ -1,7 +1,7 @@
 {
   "name": "ArPose. — Photography & Pose Discovery",
   "short_name": "ArPose.",
-  "description": "Every Pose Has a Story. Premium AI-Powered Photography & Pose Discovery PWA.",
+  "description": "Every Pose Has a Story. Monochrome Photography & Pose Discovery Companion.",
   "start_url": "/",
   "id": "/",
   "display": "standalone",
@@ -9,6 +9,32 @@
   "theme_color": "#111111",
   "orientation": "portrait-primary",
   "categories": ["photography", "lifestyle", "education"],
+  "shortcuts": [
+    {
+      "name": "Open Camera Guide",
+      "short_name": "Camera",
+      "url": "/camera",
+      "description": "Launch camera with live pose ghost overlay"
+    },
+    {
+      "name": "Explore Pose Library",
+      "short_name": "Explore",
+      "url": "/explore",
+      "description": "Browse 50+ monochrome photography poses"
+    },
+    {
+      "name": "AI Pose Director",
+      "short_name": "AI Director",
+      "url": "/assistant",
+      "description": "Get outfit & lighting pose direction"
+    },
+    {
+      "name": "Saved & Studio Roll",
+      "short_name": "Saved",
+      "url": "/saved",
+      "description": "View saved collections and captured shots"
+    }
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.svg",

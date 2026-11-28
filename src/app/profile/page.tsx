@@ -14,7 +14,9 @@ import {
   User,
   Shield,
   Layers,
-  Sparkles
+  Sparkles,
+  Download,
+  Upload
 } from 'lucide-react';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import {
@@ -23,8 +25,12 @@ import {
   getSavedFavorites,
   getSavedCollections,
   getRecentPoses,
-  getAIConfig
+  getCustomUserPoses,
+  getAIConfig,
+  exportUserBackup,
+  importUserBackup
 } from '@/utils/storage';
+import { getStudioPhotos, clearStudioPhotos } from '@/utils/galleryStorage';
 import { AISettingsModal } from '@/components/assistant/AISettingsModal';
 import { CREATOR_PROFILE } from '@/data/creatorProfile';
 import { CreatorProfileModal } from '@/components/creator/CreatorProfileModal';
@@ -39,13 +45,24 @@ export default function ProfilePage() {
   const [favCount, setFavCount] = useState(0);
   const [colCount, setColCount] = useState(0);
   const [recentCount, setRecentCount] = useState(0);
+  const [customCount, setCustomCount] = useState(0);
+  const [studioCount, setStudioCount] = useState(0);
+  const [backupStatus, setBackupStatus] = useState<string | null>(null);
 
   const [mounted, setMounted] = useState(false);
-  const [aiConfig, setAIConfig] = useState({ provider: 'groq', apiKey: '', model: 'llama-3.3-70b-versatile' });
+  const [aiConfig, setAIConfig] = useState({ provider: 'groq', apiKey: '', model: 'meta-llama/llama-4-scout-17b-16e-instruct' });
   const [isAIModalOpen, setIsAIModalOpen] = useState(false);
   const [isCreatorModalOpen, setIsCreatorModalOpen] = useState(false);
 
   const [cacheCleared, setCacheCleared] = useState(false);
+
+  const refreshStats = async () => {
+    setFavCount(getSavedFavorites().length);
+    setColCount(getSavedCollections().length);
+    setRecentCount(getRecentPoses().length);
+    setCustomCount(getCustomUserPoses().length);
+    setStudioCount((await getStudioPhotos()).length);
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -54,9 +71,7 @@ export default function ProfilePage() {
     setGridType(prefs.gridType);
     setGhostOpacity(prefs.ghostOpacity);
 
-    setFavCount(getSavedFavorites().length);
-    setColCount(getSavedCollections().length);
-    setRecentCount(getRecentPoses().length);
+    refreshStats();
     setAIConfig(getAIConfig());
 
     const handleConfig = () => setAIConfig(getAIConfig());
@@ -79,13 +94,51 @@ export default function ProfilePage() {
     saveUserPreferences({ ghostOpacity: val });
   };
 
-  const handleClearCache = () => {
-    if (confirm('Clear local pose history and reset preferences? Favourites will remain safe.')) {
+  const handleClearCache = async () => {
+    if (confirm('Clear local session history and Studio Roll? Favourites and collections stay safe.')) {
       localStorage.removeItem('arpose_recent');
+      await clearStudioPhotos();
       setRecentCount(0);
+      setStudioCount(0);
       setCacheCleared(true);
       setTimeout(() => setCacheCleared(false), 2500);
     }
+  };
+
+  const handleExportBackup = () => {
+    const json = exportUserBackup();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `arpose-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    setBackupStatus('Backup exported (JSON downloaded).');
+    setTimeout(() => setBackupStatus(null), 3000);
+  };
+
+  const handleImportBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      const content = ev.target?.result as string;
+      const res = importUserBackup(content);
+      setBackupStatus(res.message);
+      if (res.success) {
+        const prefs = getUserPreferences();
+        setCameraTimer(prefs.cameraTimer);
+        setGridType(prefs.gridType);
+        setGhostOpacity(prefs.ghostOpacity);
+        await refreshStats();
+      }
+      setTimeout(() => setBackupStatus(null), 3500);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   return (
@@ -269,7 +322,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
           <div className="p-3 rounded-xl bg-soft-white/60 dark:bg-brand-900/30 border border-light-grey/60 dark:border-brand-800/40">
             <span className="text-base font-mono font-bold text-obsidian dark:text-pure-white block">{favCount}</span>
             <span className="text-[10px] font-mono uppercase text-medium-grey">Favourites</span>
@@ -281,24 +334,56 @@ export default function ProfilePage() {
           </div>
 
           <div className="p-3 rounded-xl bg-soft-white/60 dark:bg-brand-900/30 border border-light-grey/60 dark:border-brand-800/40">
+            <span className="text-base font-mono font-bold text-obsidian dark:text-pure-white block">{customCount}</span>
+            <span className="text-[10px] font-mono uppercase text-medium-grey">Custom AI</span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-soft-white/60 dark:bg-brand-900/30 border border-light-grey/60 dark:border-brand-800/40">
+            <span className="text-base font-mono font-bold text-obsidian dark:text-pure-white block">{studioCount}</span>
+            <span className="text-[10px] font-mono uppercase text-medium-grey">Studio Roll</span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-soft-white/60 dark:bg-brand-900/30 border border-light-grey/60 dark:border-brand-800/40 col-span-2 sm:col-span-1">
             <span className="text-base font-mono font-bold text-obsidian dark:text-pure-white block">{recentCount}</span>
-            <span className="text-[10px] font-mono uppercase text-medium-grey">Recent History</span>
+            <span className="text-[10px] font-mono uppercase text-medium-grey">Recent</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-light-grey/60 dark:border-brand-800/60">
-          <span className="text-xs text-medium-grey">
-            {cacheCleared ? 'Recent history reset.' : 'Reset session history'}
-          </span>
+        {/* Portable Export / Import Backup */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-grey/60 dark:border-brand-800/60">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportBackup}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white hover:bg-light-grey dark:hover:bg-brand-800 text-xs transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export Backup</span>
+            </button>
+
+            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-light-grey dark:border-brand-800 bg-soft-white dark:bg-brand-900 text-obsidian dark:text-pure-white hover:bg-light-grey dark:hover:bg-brand-800 text-xs transition-colors cursor-pointer">
+              <Upload className="w-3.5 h-3.5" />
+              <span>Import Backup</span>
+              <input type="file" accept=".json,application/json" onChange={handleImportBackup} className="hidden" />
+            </label>
+          </div>
+
           <button
             onClick={handleClearCache}
             type="button"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-950 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>Clear Recent History</span>
+            <span>{cacheCleared ? 'Cleared' : 'Clear History & Roll'}</span>
           </button>
         </div>
+
+        {backupStatus && (
+          <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+            <CheckCircle className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>{backupStatus}</span>
+          </div>
+        )}
       </section>
 
       {/* 5. Creator & Platform Architect Signature Section */}

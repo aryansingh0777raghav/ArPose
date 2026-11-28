@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   ExternalLink,
@@ -24,6 +25,11 @@ interface CreatorProfileModalProps {
 
 export const CreatorProfileModal: React.FC<CreatorProfileModalProps> = ({ isOpen, onClose }) => {
   const [copied, setCopied] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -43,7 +49,7 @@ export const CreatorProfileModal: React.FC<CreatorProfileModalProps> = ({ isOpen
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(CREATOR_PROFILE.email);
@@ -51,7 +57,7 @@ export const CreatorProfileModal: React.FC<CreatorProfileModalProps> = ({ isOpen
     setTimeout(() => setCopied(false), 2000);
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       {/* Backdrop */}
       <div
@@ -264,6 +270,7 @@ export const CreatorProfileModal: React.FC<CreatorProfileModalProps> = ({ isOpen
           </a>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

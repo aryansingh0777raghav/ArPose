@@ -2,13 +2,30 @@
 
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Sparkles, Plus, ImagePlus } from 'lucide-react';
+import { ImagePlus } from 'lucide-react';
 import { POSES_DATA } from '@/data/poses';
 import { Pose, GenderCategory } from '@/types/pose';
 import { PoseGrid } from '@/components/pose/PoseGrid';
-import { PoseFilters } from '@/components/pose/PoseFilters';
+import { PoseFilters, SettingFilter, SortOption } from '@/components/pose/PoseFilters';
 import { UploadPoseModal } from '@/components/pose/UploadPoseModal';
-import { getCustomUserPoses } from '@/utils/storage';
+import { getCustomUserPoses, addRecentSearch } from '@/utils/storage';
+
+function matchesSettingFilter(pose: Pose, setting: SettingFilter): boolean {
+  if (setting === 'All') return true;
+  const text = `${pose.recommendedSetting} ${pose.category} ${pose.tags.join(' ')}`.toLowerCase();
+  switch (setting) {
+    case 'Street & Outdoor':
+      return /street|outdoor|urban|plaza|rooftop|beach|park|cliff|alley|sunset|city/.test(text);
+    case 'Studio & Indoor':
+      return /studio|cyclorama|lounge|concrete|minimal|gallery|indoor|portrait|room|window/.test(text);
+    case 'Cafe & Travel':
+      return /cafe|coffee|travel|balcony|hotel|road|overland|mountain|patio/.test(text);
+    case 'Home & Mirror':
+      return /mirror|selfie|gym|bedroom|elevator|apartment/.test(text);
+    default:
+      return true;
+  }
+}
 
 function ExploreContent() {
   const searchParams = useSearchParams();
@@ -16,12 +33,13 @@ function ExploreContent() {
   const [gender, setGender] = useState<GenderCategory>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('All');
+  const [selectedSetting, setSelectedSetting] = useState<SettingFilter>('All');
+  const [sortBy, setSortBy] = useState<SortOption>('default');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [customPoses, setCustomPoses] = useState<Pose[]>([]);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   useEffect(() => {
-    // Load custom user poses stored locally
     setCustomPoses(getCustomUserPoses());
 
     const handleCustomChange = () => {
@@ -38,8 +56,9 @@ function ExploreContent() {
       setGender(g);
     }
     const q = searchParams.get('q');
-    if (q) {
+    if (q !== null) {
       setSearchQuery(q);
+      if (q.trim()) addRecentSearch(q.trim());
     }
     const cat = searchParams.get('category');
     if (cat) {
@@ -47,29 +66,28 @@ function ExploreContent() {
     }
   }, [searchParams]);
 
-  // Merge custom user uploaded poses with predefined editorial poses
   const allPoses = useMemo(() => {
     return [...customPoses, ...POSES_DATA];
   }, [customPoses]);
 
   const filteredPoses = useMemo(() => {
-    return allPoses.filter((pose) => {
-      // Gender filter
+    const filtered = allPoses.filter((pose) => {
       if (gender !== 'all' && pose.gender !== gender && pose.gender !== 'unisex') {
         return false;
       }
 
-      // Category filter
       if (selectedCategory !== 'All' && pose.category !== selectedCategory) {
         return false;
       }
 
-      // Difficulty filter
       if (selectedDifficulty !== 'All' && pose.difficulty !== selectedDifficulty) {
         return false;
       }
 
-      // Search query filter
+      if (!matchesSettingFilter(pose, selectedSetting)) {
+        return false;
+      }
+
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim();
         const matchTitle = pose.title.toLowerCase().includes(query);
@@ -88,12 +106,22 @@ function ExploreContent() {
 
       return true;
     });
-  }, [allPoses, gender, selectedCategory, selectedDifficulty, searchQuery]);
+
+    if (sortBy === 'popular') {
+      return [...filtered].sort((a, b) => b.popularityScore - a.popularityScore);
+    }
+    if (sortBy === 'custom-first') {
+      return [...filtered].sort((a, b) => (b.isCustom ? 1 : 0) - (a.isCustom ? 1 : 0));
+    }
+    return filtered;
+  }, [allPoses, gender, selectedCategory, selectedDifficulty, selectedSetting, sortBy, searchQuery]);
 
   const handleResetFilters = () => {
     setGender('all');
     setSelectedCategory('All');
     setSelectedDifficulty('All');
+    setSelectedSetting('All');
+    setSortBy('default');
     setSearchQuery('');
   };
 
@@ -132,8 +160,15 @@ function ExploreContent() {
         onCategoryChange={setSelectedCategory}
         selectedDifficulty={selectedDifficulty}
         onDifficultyChange={setSelectedDifficulty}
+        selectedSetting={selectedSetting}
+        onSettingChange={setSelectedSetting}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        onSearchSubmit={() => {
+          if (searchQuery.trim()) addRecentSearch(searchQuery.trim());
+        }}
         onReset={handleResetFilters}
         totalResults={filteredPoses.length}
       />
